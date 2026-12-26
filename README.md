@@ -17,14 +17,16 @@ The map data and fonts are served locally. No API key, database or separate tile
 
 Turn on **People** in the footer. Pick a recorded date, step between observations with the arrows, or use the calendar to check a particular day. Changing the date keeps the map centre and zoom fixed, even if the next stop is off screen. Choose a name to see that person's recorded stops. Select **All people** to see who else appears on the same date. A timestamp opens the relevant passage on YouTube.
 
+Each person has a coloured shield with initials that match their entry in the panel. Hover over a shield or name to identify the person, place and date. Click a shield to find the corresponding entry, then choose the name to follow that person. Shields spread out around nearby sites. Follow the thin line to the location dot. A dashed line indicates uncertainty. The key at the foot of the panel explains rim colours.
+
 Try **10 August 1099** for two groups at different places, or **28 June 1098** for several people at Antioch. The latter date also links to a meeting reported only as occurring in June. Borders stay at 1096.
 
 Two options in the People panel are off by default. With either enabled, selecting a person keeps the current date.
 
 - **Paths** draws dotted great-circle arcs between successive recorded places up to the selected date. Choose a person to highlight their path in red. These connections can cross water or mountains and do not establish how someone travelled.
-- **Last known** adds blue markers for people with an earlier observation and no entry for the selection. The number counts people at that site. Select a name to see the place and date on the map. For example, Robert of Flanders appears at Jerusalem on 9 August 1099. On 10 August his marker still shows the 9 August report. His path reaches Ascalon on 12 August.
+- **Last known** shows a shield with a blue clock for each person with an earlier observation and no entry for the selection. Select a name to see the place and date on the map. For example, Robert of Flanders appears at Jerusalem on 9 August 1099. On 10 August his marker still shows the 9 August report. His path reaches Ascalon on 12 August.
 
-The [sample observations](src/first-crusade.json) are provisional. See [how they were extracted](SOURCES.md#people-and-dates) before extending them. Run `node --test scripts/test-evidence.mjs` to check the data and date filtering. With the local transcript present, the tests also verify the timestamp references.
+The [sample observations](src/first-crusade.json) are provisional. See [how they were extracted](SOURCES.md#people-and-dates) before extending them. Run `node --test scripts/test-*.mjs` to check the data, date filtering and shield layout. With the local transcript present, the tests also verify the timestamp references.
 
 ## Editing the 1096 snapshot
 

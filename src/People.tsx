@@ -1,9 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { CalendarDays, ChevronLeft, ChevronRight, ExternalLink, X } from 'lucide-react'
-import type { addHistory, Pin } from './history'
+import type { addHistory } from './history'
+import { badge, borders } from './badges'
 import { dateLabel, movement, people, timeline, videoLink } from './evidence'
 
 type Props = { history: ReturnType<typeof addHistory>, close: () => void }
+
+function Shield({ id }: { id: string }) {
+  const { initials, field, border, affiliation } = badge(id)
+  return <span className="shield" data-initials={initials} title={affiliation}
+    style={{ backgroundColor: border, color: field }} aria-hidden="true" />
+}
 
 export function People({ history, close }: Props) {
   const [person, setPerson] = useState('')
@@ -28,28 +35,23 @@ export function People({ history, close }: Props) {
 
   useEffect(() => {
     list.current!.scrollTop = 0
-    const pins = new Map<string, Pin>()
-    for (const o of current) {
-      const ids = person ? [person] : Object.keys(o.actions)
-      const who = ids.length === 1 ? people[ids[0]] : ids.length + ' people'
-      pins.set(o.place, {
-        place: o.place,
-        label: `${o.place} · ${who}`,
-        inferred: !!(o.dateNote || o.placeNote || o.date.length !== 10),
-        earlier: [],
-        select: () => document.getElementById(o.at)?.focus(),
-      })
-    }
-    for (const { id, last } of carried) {
-      const pin: Pin = pins.get(last.place) ?? {
-        place: last.place, earlier: [],
-        select: () => document.getElementById('last-' + id)?.focus(),
-      }
-      pin.earlier.push({ name: people[id], date: dateLabel(last.date) })
-      pins.set(last.place, pin)
-    }
-    history.showPeople({ pins: [...pins.values()], journeys: paths ? journeys : undefined, person, date })
+    const pins = current.flatMap(observation =>
+      (person ? [person] : Object.keys(observation.actions)).map(id => ({ id, observation })))
+    for (const { id, last } of carried) pins.push({ id, observation: last })
+    history.showPeople({ pins, journeys: paths ? journeys : undefined, person, date })
   }, [history, person, date, paths, lastKnown])
+
+  function personButton(id: string) {
+    return {
+      id: 'person-' + id,
+      title: person ? 'Show everyone on this date' : 'Follow this person',
+      onClick: () => follow(person ? '' : id),
+      onMouseEnter: () => history.highlight(id),
+      onMouseLeave: () => history.highlight(),
+      onFocus: () => history.highlight(id),
+      onBlur: () => history.highlight(),
+    }
+  }
 
   return (
     <aside className="people" aria-label="People">
@@ -99,8 +101,7 @@ export function People({ history, close }: Props) {
             {o.placeNote && <p className="note">Inferred place · {o.placeNote}</p>}
             {Object.entries(o.actions).map(([id, action]) => (!person || person === id) &&
               <div key={id} className="action">
-                <button title={person ? 'Show everyone on this date' : 'Follow this person'}
-                  onClick={() => follow(person ? '' : id)}>{people[id]}</button>
+                <button {...personButton(id)}><Shield id={id} />{people[id]}</button>
                 <p>{action}</p>
               </div>
             )}
@@ -109,11 +110,12 @@ export function People({ history, close }: Props) {
         {carried.length > 0 &&
           <section className="last-known">
             <h3>Last known</h3>
-            <p>Blue markers show earlier reports, dated below.</p>
+            <p>A blue clock marks an earlier report.</p>
             {carried.map(({ id, last }) => (
               <div key={id} className="last-row">
-                <button id={'last-' + id} onClick={() => follow(person ? '' : id)}>
-                  {people[id]}<span>{last.place} · {dateLabel(last.date)}</span>
+                <button {...personButton(id)}>
+                  <Shield id={id} />
+                  <span>{people[id]}<small>{last.place} · {dateLabel(last.date)}</small></span>
                 </button>
                 <a href={videoLink(last.at)} target="_blank" rel="noreferrer" aria-label={`Source for ${people[id]}`}><ExternalLink /></a>
               </div>
@@ -132,7 +134,14 @@ export function People({ history, close }: Props) {
               </button>
             ))}
           </nav>}
-        <p className="caveat">Pins mark the nearest city or site. Dashed pins indicate an uncertain date or place.</p>
+        <div className="caveat">
+          <h4>Affiliation by shield rim</h4>
+          <div className="rim-key">
+            {Object.entries(borders).map(([name, colour]) =>
+              <span key={name}><i style={{ borderColor: colour }} />{name}</span>)}
+          </div>
+          <p>Shields are modern map symbols. A dashed line to a site indicates an uncertain date or place.</p>
+        </div>
       </div>
     </aside>
   )

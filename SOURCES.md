@@ -44,6 +44,12 @@ These are leads from one secondary account, pending independent corroboration. E
 - Distinguish people from their armies, intended destinations and namesakes. For example, the [majority of the army reaching Nicaea](https://www.youtube.com/watch?v=kxfP_BSnmyw&t=7436s) leaves individual arrivals unresolved. The [decision to return to Constantinople](https://www.youtube.com/watch?v=kxfP_BSnmyw&t=6142s) gives no arrival date for Peter.
 - A second account should retain its own citation and dating, including any disagreements.
 
+### Personal shields
+
+The [shield designs](src/badges.ts) use modern monograms and colours. No personal arms were verified for these campaign dates. Later attributions can be misleading, as discussed by Adrian Ailes in [The Origins of the Royal Arms of England](https://www.reading.ac.uk/gcms/-/media/project/functions/research/graduate-centre-for-medieval-studies/documents/rms1982monograph-a-ailes-the-origins-of-the-royal-arms-of-england.pdf#page=16).
+
+Rim colours are editorial groupings based on the roles described in the transcript. They distinguish crusading participants, the papacy (including its legate Adhemar), Byzantium, the Sultanate of Rum, and the forces of Edessa, Antioch and Mosul under Thoros, Yaghi Siyan and Kerbogha respectively. These broad categories do not track every alliance or change of command. Shield offsets are for readability only. The dot at the end of the connector marks the approximate site.
+
 ### Derived paths and last known positions
 
 The optional layers use the same observations and city coordinates. [Date filtering](src/evidence.ts) includes the selected episode and earlier entries known by the start of the selection. An uncertain window becomes eligible at its upper bound and a month-only entry from the following month. Choosing a window or month explicitly shows that episode. The [path calculation](src/routes.ts) joins consecutive distinct sites with dotted great-circle arcs. Every leg is inferred. The map never draws a leg towards a future observation or interpolates a daily position along an arc.

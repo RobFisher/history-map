@@ -1,6 +1,8 @@
 import { LngLatBounds, Marker, Popup, type GeoJSONSource, type Map as LibreMap } from 'maplibre-gl'
 import type { FeatureCollection, Point } from 'geojson'
-import type { Observation } from './evidence'
+import { dateLabel, people, type Observation } from './evidence'
+import { badge } from './badges'
+import { placeShields } from './pinLayout'
 import { routeFeatures } from './routes'
 
 export function formatCoordinates({ lat, lng }: { lat: number, lng: number }) {
@@ -77,7 +79,7 @@ function makeLabel(map: LibreMap, popup: Popup, coordinates: number[], p: Place 
 type Label = ReturnType<typeof makeLabel>
 
 // Keep the anchor on the actual location. Only the name can change sides.
-function layout(map: LibreMap, labels: Label[], visible: Visibility, pins: Marker[]) {
+function layout(map: LibreMap, labels: Label[], visible: Visibility, pins: PersonMarker[]) {
   const { clientWidth, clientHeight } = map.getContainer()
   const occupied: DOMRect[] = []
   const controls = map.getContainer().parentElement?.querySelector('.controls')?.getBoundingClientRect()
@@ -90,30 +92,30 @@ function layout(map: LibreMap, labels: Label[], visible: Visibility, pins: Marke
       !occupied.some(b => box.left < b.right + 4 && box.right > b.left - 4 &&
         box.top < b.bottom + 4 && box.bottom > b.top - 4)
   }
-  // Draw a leader back to the site if a count would overlap another pin.
-  for (const pin of pins) {
-    const { x, y } = map.project(pin.getLngLat())
-    const el = pin.getElement()
-    const { offsetWidth: width, offsetHeight: height } = el
-    if (!el.classList.contains('compact')) {
-      const below = el.classList.contains('maplibregl-marker-anchor-top')
-      occupied.push(new DOMRect(x - width / 2, below ? y - 3 : y - height, width, height + 3))
-      continue
+  if (pins.length) {
+    const size = pins[0].button.offsetWidth
+    const sites = pins.filter(pin => !pin.marker.getElement().classList.contains('maplibregl-marker-covered'))
+      .map(({ marker, id }) => {
+        const { x, y } = map.project(marker.getLngLat())
+        return { id, x: Math.round(x), y: Math.round(y) }
+      }).filter(({ x, y }) => x >= 0 && y >= 0 && x <= clientWidth && y <= clientHeight)
+    const positions = placeShields(sites, clientWidth, clientHeight, size, occupied)
+    for (const { marker, button, line, id } of pins) {
+      const el = marker.getElement()
+      const position = positions.get(id)
+      el.style.visibility = line.style.visibility = position ? 'visible' : 'hidden'
+      if (!position) continue
+      const { x, y } = map.project(marker.getLngLat())
+      const dx = position.x - Math.round(x), dy = position.y - Math.round(y)
+      line.style.width = Math.hypot(dx, dy) + 'px'
+      line.style.transform = `translate(${x}px, ${y}px) rotate(${Math.atan2(dy, dx)}rad)`
+      button.style.left = dx + 'px'
+      button.style.top = dy + 'px'
+      button.classList.toggle('tip-below', position.y < 95)
+      const tipX = Math.max(108, Math.min(clientWidth - 108, position.x))
+      button.style.setProperty('--tip-offset', tipX - position.x + 'px')
+      occupied.push(new DOMRect(position.x - size / 2, position.y - size / 2, size, size))
     }
-    if (x < 0 || x > clientWidth || y < 0 || y > clientHeight) continue
-    const box = new DOMRect(x - width / 2, y - height / 2, width, height)
-    let dx = 0, dy = 0
-    for (let i = 0; !fits(box) && i < 64; i++) {
-      const radius = 25 * (1 + Math.floor(i / 16))
-      dx = Math.round(radius * Math.sin(i * Math.PI / 8))
-      dy = -Math.round(radius * Math.cos(i * Math.PI / 8))
-      box.x = x + dx - width / 2
-      box.y = y + dy - height / 2
-    }
-    el.style.translate = `${dx}px ${dy}px`
-    el.style.setProperty('--length', Math.hypot(dx, dy) + 'px')
-    el.style.setProperty('--angle', Math.atan2(-dy, -dx) + 'rad')
-    occupied.push(box)
   }
   for (const { marker, element, text, city, minZoom, width, height } of labels) {
     element.style.visibility = 'hidden'
@@ -138,27 +140,52 @@ function layout(map: LibreMap, labels: Label[], visible: Visibility, pins: Marke
   }
 }
 
-export type Pin = {
-  place: string
-  label?: string
-  inferred?: boolean
-  earlier: { name: string, date: string }[]
-  select: () => void
-}
-
 type PeopleLayer = {
-  pins: Pin[]
+  pins: { id: string, observation: Observation }[]
   journeys?: Map<string, Observation[]>
   person: string
   date: string
 }
+
+function makePersonMarker(map: LibreMap, location: [number, number], id: string, o: Observation, date: string) {
+  const { initials, field, border, affiliation } = badge(id)
+  const earlier = o.date !== date
+  const inferred = o.dateNote || o.placeNote || o.date.length !== 10
+  const el = document.createElement('div')
+  el.className = 'person-site'
+  // Keep all connectors below the shields, including shields at nearby sites.
+  const line = document.createElement('div')
+  line.className = 'person-link' + (inferred ? ' inferred' : '')
+  map.getCanvasContainer().append(line)
+  const button = document.createElement('button')
+  button.className = 'people-pin' + (earlier ? ' previous-pin' : '')
+  button.dataset.person = id
+  const when = (earlier ? 'Last known · ' : '') + dateLabel(o.date)
+  const details = [people[id], affiliation + ' · ' + o.place, when + (inferred ? ' (uncertain)' : '')]
+  button.setAttribute('aria-label', details.join(', '))
+  button.dataset.tip = details.join('\n')
+  const shield = document.createElement('span')
+  shield.className = 'shield'
+  shield.dataset.initials = initials
+  shield.style.backgroundColor = border
+  shield.style.color = field
+  button.append(shield)
+  button.onclick = event => {
+    event.stopPropagation()
+    document.getElementById('person-' + id)?.focus()
+  }
+  el.append(button)
+  const marker = new Marker({ element: el, opacityWhenCovered: 0 }).setLngLat(location).addTo(map)
+  return { id, marker, button, line, remove() { marker.remove(); line.remove() } }
+}
+type PersonMarker = ReturnType<typeof makePersonMarker>
 
 export function addHistory(map: LibreMap, onError: (error: unknown) => void) {
   const popup = new Popup({ offset: 10, maxWidth: '260px' })
   const controller = new AbortController()
   const labels: Label[] = []
   let visible: Visibility = { Borders: true, Cities: true }
-  const pins: Marker[] = []
+  const pins: PersonMarker[] = []
   let selection: PeopleLayer | undefined
   let fitPending = false
   const citiesByName = new Map<string, [number, number]>()
@@ -177,56 +204,28 @@ export function addHistory(map: LibreMap, onError: (error: unknown) => void) {
     const source = map.getSource<GeoJSONSource>('journeys')
     if (!source || !citiesByName.size) return
     const bounds = new LngLatBounds()
-    const { pins: sites = [], journeys, person = '' } = selection ?? {}
+    const { pins: sites = [], journeys, person = '', date = '' } = selection ?? {}
     const routes = routeFeatures(journeys ?? new Map(), person, citiesByName)
     source.setData(routes)
     let hasPath = false
-    let arrivingFromNorth = false
     for (const { properties, geometry } of routes.features) {
       if (properties?.dim || geometry.type !== 'LineString') continue
       hasPath = true
-      arrivingFromNorth = geometry.coordinates[0][1] > geometry.coordinates.at(-1)![1]
       for (const [lng, lat] of geometry.coordinates) bounds.extend([lng, lat])
     }
 
-    const located = sites.flatMap(pin => {
-      const location = citiesByName.get(pin.place)
-      return location ? [{ ...pin, location }] : []
-    })
-    // Keep neighbouring current sites (Ramleh and Jerusalem) on opposite sides.
-    located.sort((a, b) => Number(!!b.label) - Number(!!a.label) || b.location[1] - a.location[1])
-    for (const { location, place, label, earlier, inferred, select } of located) {
-      const button = document.createElement('button')
-      button.className = 'people-pin' + (inferred ? ' inferred' : '')
-      if (label) button.textContent = label
-      const compact = !person && !label
-      if (earlier.length) {
-        const badge = document.createElement('span')
-        badge.className = 'last-badge'
-        badge.textContent = person ? `${place} · ${earlier[0].date}` : String(earlier.length)
-        button.append(badge)
-        const names = earlier.map(e => `${e.name} · ${e.date}`)
-        button.title = [place + ' · Last known', ...names].join('\n')
-        button.setAttribute('aria-label', [label, button.title].filter(Boolean).join(' · '))
-        if (!label) button.classList.add('previous-pin')
-        if (compact) button.classList.add('compact')
-      } else if (label) button.setAttribute('aria-label', label)
-      button.onclick = event => {
-        event.stopPropagation()
-        select()
-      }
+    for (const { id, observation } of sites) {
+      const location = citiesByName.get(observation.place)
+      if (!location) continue
       bounds.extend(location)
-      const below = person ? arrivingFromNorth : pins.length > 0
-      const anchor = compact ? 'center' : below ? 'top' : 'bottom'
-      pins.push(new Marker({ element: button, anchor, opacityWhenCovered: 0 })
-        .setLngLat(location).addTo(map))
+      pins.push(makePersonMarker(map, location, id, observation, date))
     }
     if (fitPending && !bounds.isEmpty()) {
       fitPending = false
       map.resize()
       const { clientWidth, clientHeight } = map.getContainer()
       const padding = Math.min(90, clientHeight * 0.34, clientWidth * 0.25)
-      map.fitBounds(bounds, { padding, maxZoom: hasPath || pins.length > 1 ? 7 : 4, duration: 450, linear: true })
+      map.fitBounds(bounds, { padding, maxZoom: hasPath || bounds.getWest() !== bounds.getEast() ? 7 : 4, duration: 450, linear: true })
     }
     update()
   }
@@ -256,6 +255,7 @@ export function addHistory(map: LibreMap, onError: (error: unknown) => void) {
     measure()
     document.fonts.ready.then(() => { if (!controller.signal.aborted) measure() })
     map.on('move', update)
+    map.on('projectiontransition', update)
     map.on('idle', update)
     map.on('resize', measure)
   }
@@ -266,6 +266,9 @@ export function addHistory(map: LibreMap, onError: (error: unknown) => void) {
   })
   return {
     showPeople,
+    highlight(id?: string) {
+      for (const pin of pins) pin.marker.getElement().classList.toggle('lit', pin.id === id)
+    },
     close: () => popup.remove(),
     setVisible(next: Visibility) {
       popup.remove()
