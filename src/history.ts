@@ -150,6 +150,7 @@ type PeopleLayer = {
   pins: Pin[]
   journeys?: Map<string, Observation[]>
   person: string
+  date: string
 }
 
 export function addHistory(map: LibreMap, onError: (error: unknown) => void) {
@@ -159,17 +160,24 @@ export function addHistory(map: LibreMap, onError: (error: unknown) => void) {
   let visible: Visibility = { Borders: true, Cities: true }
   const pins: Marker[] = []
   let selection: PeopleLayer | undefined
+  let fitPending = false
   const citiesByName = new Map<string, [number, number]>()
   const update = () => layout(map, labels, visible, pins)
 
   function showPeople(next?: PeopleLayer) {
+    // Date navigation keeps the camera fixed, even if the map data is still loading.
+    fitPending = !selection || selection.person !== next?.person || selection.date === next?.date
     selection = next
+    renderPeople()
+  }
+
+  function renderPeople() {
     popup.remove()
     for (const pin of pins.splice(0)) pin.remove()
     const source = map.getSource<GeoJSONSource>('journeys')
     if (!source || !citiesByName.size) return
     const bounds = new LngLatBounds()
-    const { pins: sites = [], journeys, person = '' } = next ?? {}
+    const { pins: sites = [], journeys, person = '' } = selection ?? {}
     const routes = routeFeatures(journeys ?? new Map(), person, citiesByName)
     source.setData(routes)
     let hasPath = false
@@ -213,7 +221,8 @@ export function addHistory(map: LibreMap, onError: (error: unknown) => void) {
       pins.push(new Marker({ element: button, anchor, opacityWhenCovered: 0 })
         .setLngLat(location).addTo(map))
     }
-    if (!bounds.isEmpty()) {
+    if (fitPending && !bounds.isEmpty()) {
+      fitPending = false
       map.resize()
       const { clientWidth, clientHeight } = map.getContainer()
       const padding = Math.min(90, clientHeight * 0.34, clientWidth * 0.25)
@@ -243,14 +252,14 @@ export function addHistory(map: LibreMap, onError: (error: unknown) => void) {
       const [lng, lat] = geometry.coordinates
       citiesByName.set(properties.name, [lng, lat])
     }
-    if (selection) showPeople(selection)
+    if (selection) renderPeople()
     measure()
     document.fonts.ready.then(() => { if (!controller.signal.aborted) measure() })
     map.on('move', update)
     map.on('idle', update)
     map.on('resize', measure)
   }
-  map.once('load', () => { if (selection) showPeople(selection) })
+  map.once('load', () => { if (selection) renderPeople() })
   load().catch(error => { if (!controller.signal.aborted) onError(error) })
   map.on('click', 'territories', ({ features, lngLat }) => {
     if (features?.length) popup.setLngLat(lngLat).setDOMContent(details(features[0].properties.name)).addTo(map)

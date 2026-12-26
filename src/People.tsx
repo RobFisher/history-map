@@ -48,7 +48,7 @@ export function People({ history, close }: Props) {
       pin.earlier.push({ name: people[id], date: dateLabel(last.date) })
       pins.set(last.place, pin)
     }
-    history.showPeople({ pins: [...pins.values()], journeys: paths ? journeys : undefined, person })
+    history.showPeople({ pins: [...pins.values()], journeys: paths ? journeys : undefined, person, date })
   }, [history, person, date, paths, lastKnown])
 
   return (
