@@ -1,0 +1,67 @@
+name,colour,label,longitude,latitude,minzoom
+Holy Roman Empire,#e8ae45,Holy Roman Empire,10.85,52.25,2.4
+(Kingdom of France),#68a4d5,France,2.4,46.95,2.4
+Norman England,#d36a60,England,-2.1,52.85,2.4
+County of Maine,#d36a60,,,,
+Kingdom of Alba,#88a9b4,Alba,-4.05,56.9,2.4
+Kingdom of the Isles,#a295cd,,,,
+Brythons,#bd9e67,,,,
+Viking settlements,#c5b583,,,,
+Kingdom of Denmark,#cb8578,Denmark,9.65,56.25,2.4
+Old Kingdom of Norway,#7faaa2,Norway,8.6,61.5,2.4
+Kingdom of Sweden,#edbd60,Sweden,15.1,58.75,2.4
+Jaemtland,#bca9cf,,,,
+Icelandic Commonwealth,#e5b993,Iceland,-18.6,65,4
+Kingdom of Poland,#de8782,Poland,19.25,52,2.4
+Kingdom of Hungary,#89b885,Hungary,21.5,46.4,2.4
+Kingdom of Croatia,#d4947c,,,,
+Kingdom of Duklja,#eaba67,,,,
+Grand Principality of Serbia,#a1b6cf,Serbia,19.6,43.25,4
+Byzantine Empire,#ac83c9,Byzantine Empire,24.6,43.25,2.4
+Kingdom of Georgia,#c38869,Georgia,42.1,42.9,4
+Sultanate of Rum,#6abbb4,Sultanate of Rum,32.2,38.25,2.4
+Danishmendids,#deb377,,,,
+Great Seljuk Empire,#b6be67,Great Seljuk Empire,44.6,35.45,2.4
+Fatimid Caliphate,#6cbaa0,Fatimid Caliphate,30,28,2.4
+Zirid Dynasty,#ddb477,Zirids,10.5,35.7,4
+Hammadid Dynasty,#c39288,Hammadids,5,36.7,4
+Almoravid Dynasty,#60b4a2,Almoravids,-6.5,33.4,2.4
+Kingdom of Castile,#db8762,Castile,-4.6,41.55,2.4
+Kingdom of Aragon,#f1c451,,,,
+Taifa of Zaragoza,#ac9bcd,,,,
+Taifa of Valencia,#8cb3c5,,,,
+Taifa of Tortosa,#c88a73,,,,
+Taifa of Dénia,#d7ba85,,,,
+Taifa of Albarracín,#85b57b,,,,
+Taifa of Alpuente,#e2cc8b,,,,
+County of Barcelona,#ebc160,,,,
+County of Berga,#bd8d71,,,,
+County of Rosellón,#87b9a1,,,,
+County of Osona,#cc98be,,,,
+County of Ampuria,#cc976d,,,,
+County of Urgell,#99b1cf,,,,
+County of Pallars Jussà,#e19475,,,,
+County of Pallars Sobirà,#adbd75,,,,
+Republic of Venice,#579eaa,,,,
+Republic of Pisa,#81b0bc,,,,
+Republic of Genoa,#d07d6d,,,,
+Papal States,#f5e3aa,,,,
+Norman Italy,#dc8280,Norman Italy,16.2,40.66,4
+Duchy of Naples,#76b8ad,,,,
+Giudicato of Arborea,#ab8fc7,,,,
+Giudicato of Cagliari,#d59180,,,,
+Giudicato of Gallura,#e5bf7b,,,,
+Giudicato of Logudoro,#6cb8aa,,,,
+Kievan Rus',#88b5ca,Kievan Rus’,32.8,59.2,2.4
+Principality of Smolensk,#dfb17a,,,,
+Principality of Pereyaslavl,#b9a6ca,,,,
+Principality of Polotsky,#8da976,Polotsk,27.75,55.3,4
+Principality of Peremyshl,#baa2cf,,,,
+Principality of Kiev,#dbab69,Kiev,28.55,51.5,4
+Principality of Volhynia,#9ebfb3,Volhynia,24.45,51.65,4
+Principality of Terebovlia,#da936d,,,,
+Principality of Chernigov,#8db77c,Chernigov,34.8,53,4
+Principality of Rostov-Suzdal,#d18a6f,Rostov-Suzdal,38.7,56.55,4
+Principality of Ryazan,#d9b36d,,,,
+Volga Bulgaria,#d8b886,Volga Bulgaria,49.5,55,4
+Kimek-Kipchak confederation,#d8b989,Kimek-Kipchak,49,48,4

@@ -1,0 +1,200 @@
+@font-face {
+  font-family: Inter;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Source Serif';
+  src: url('@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+:root {
+  --edge: clamp(16px, 2.4vw, 36px);
+  --gold: #ebca8d;
+  --muted: #bbc6d2;
+  color: #f7f4ec;
+  background: #070e18;
+  font-family: Inter, sans-serif;
+}
+
+body { margin: 0; }
+#root {
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: url(./stars.svg), radial-gradient(ellipse at 50% 45%, #15314a 0, #0a1726 50%, #060c14 90%);
+}
+.map { width: 100%; height: 100%; }
+.map canvas { filter: drop-shadow(0 0 28px #4a9fe333); }
+
+header, footer, .period, h1, button, .layers, .position, .projections {
+  display: flex;
+  align-items: center;
+}
+header, footer {
+  justify-content: space-between;
+  padding: 0 var(--edge);
+  background: #0d1a28;
+  z-index: 1;
+}
+header { height: 76px; border-bottom: 1px solid #eaca8d88; }
+.period {
+  gap: 16px;
+  font: 500 23px 'Source Serif', Georgia, serif;
+}
+.period span {
+  color: var(--gold);
+  letter-spacing: 1px;
+  font: 600 14px Inter, sans-serif;
+  padding-left: 16px;
+  border-left: 1px solid #ffffff42;
+}
+h1 {
+  margin: 0;
+  gap: 12px;
+  font: 500 30px/1 'Source Serif', Georgia, serif;
+  letter-spacing: -1px;
+  text-shadow: 0 1px 5px #000b;
+}
+h1 img { width: 44px; }
+.panel {
+  background: #101d2bee;
+  border: 1px solid #ffffff29;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px #0002;
+}
+button {
+  cursor: pointer;
+  justify-content: center;
+  font: 500 14px Inter, sans-serif;
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  gap: 8px;
+}
+button:hover { background: #25364a; }
+button:focus-visible { outline: 2px solid var(--gold); }
+svg { width: 19px; height: 19px; stroke-width: 1.7; }
+.projections { padding: 4px; gap: 3px; pointer-events: auto; }
+.projections button { color: var(--muted); padding: 10px 15px; }
+.projections button[aria-pressed=true] { background: var(--gold); color: #152231; }
+.controls {
+  position: absolute;
+  right: var(--edge);
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  gap: 12px;
+}
+.controls button { width: 46px; height: 46px; }
+.controls > button { justify-self: center; width: 48px; height: 48px; }
+.zoom button + button { border-top: 1px solid #ffffff29; border-radius: 0 0 12px 12px; }
+.zoom button:first-child { border-radius: 12px 12px 0 0; }
+.zoom svg { width: 22px; height: 22px; }
+
+footer { height: 54px; border-top: 1px solid #eaca8d88; }
+.layers { gap: 12px; }
+.layers button, .sources { padding: 10px 6px; }
+.layers span {
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  width: 15px;
+  height: 15px;
+}
+.layers svg { width: 100%; height: 100%; stroke-width: 3; }
+.layers button[aria-pressed=true] span { background: var(--gold); color: #0d1a28; }
+.position, .sources { color: var(--muted); font: 12px Inter, sans-serif; gap: 8px; }
+.position { white-space: pre; font-variant-numeric: tabular-nums; }
+.position svg, .sources svg { width: 16px; color: var(--gold); }
+.sources { gap: 4px; }
+.sources svg { margin-right: 4px; }
+dialog {
+  background: #101d2b;
+  color: #e7edf3;
+  border: 1px solid #eaca8d88;
+  border-radius: 14px;
+  padding: 26px;
+  width: min(460px, 76vw);
+  font: 14px/1.6 Inter, sans-serif;
+}
+dialog::backdrop { background: #040b15a6; }
+dialog button { float: right; padding: 6px; }
+dialog h2, dialog h3 { margin: 0; font: 500 26px 'Source Serif', serif; }
+dialog h3 { color: var(--gold); font-size: 18px; }
+dialog p { margin: 5px 0 16px; }
+dialog a { color: var(--gold); }
+.map .maplibregl-popup-content {
+  padding: 14px 30px 14px 16px;
+  font: 13px/1.5 Inter, sans-serif;
+  background: #fff8ea;
+  color: #252832;
+  border-radius: 10px;
+}
+.maplibregl-popup-content strong { display: block; font: 600 20px 'Source Serif', serif; }
+.maplibregl-popup-content small { display: block; color: #615d59; font-size: 12px; }
+.map .maplibregl-popup-close-button { font-size: 20px; padding: 4px 8px; }
+.map .maplibregl-popup-close-button:hover { background: #0001; }
+[role=alert] {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: #101d2b;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+@media (max-width: 850px) {
+  header { height: auto; flex-wrap: wrap; padding-block: 8px; }
+  .period { order: 3; width: 100%; justify-content: center; font-size: 18px; margin-top: 6px; }
+  .period span { font-size: 13px; }
+  .position, .sources span { display: none; }
+  .layers { gap: 2px; }
+  .layers button { font-size: 13px; }
+  h1 { font-size: 23px; gap: 7px; }
+  h1 img { width: 32px; }
+  .projections button { font-size: 12px; padding: 9px; gap: 5px; }
+  .projections svg { width: 16px; height: 16px; }
+  .controls { top: auto; bottom: 64px; transform: none; display: flex; gap: 8px; }
+  .zoom { display: flex; }
+  .zoom button + button { border: 0; border-left: 1px solid #ffffff29; border-radius: 0 12px 12px 0; }
+  .zoom button:first-child { border-radius: 12px 0 0 12px; }
+
+}
+@media (max-width: 380px) {
+  .projections svg, .position svg { display: none; }
+}
+
+.city, .realm { width: 0; height: 0; }
+.city::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border: 1.5px solid #fff2cc;
+  background: #722626;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.city button, .realm button {
+  position: absolute;
+  padding: 0;
+  width: max-content;
+  background: transparent;
+  user-select: text;
+  color: #211e21;
+  font: 550 13px/17px Inter, sans-serif;
+  text-shadow: 0 1px 2px #fff9dc;
+  -webkit-text-stroke: 3px #fff8e6;
+  paint-order: stroke fill;
+}
+.realm button {
+  font: 600 13px/16px 'Source Serif', serif;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  max-width: 140px;
+  color: #422d23;
+  -webkit-text-stroke: 2px #fff3d6a6;
+}
+.city button:hover, .realm button:hover { text-decoration: underline; }
