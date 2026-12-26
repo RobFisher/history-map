@@ -1,0 +1,243 @@
+{
+  "video": "https://www.youtube.com/watch?v=kxfP_BSnmyw",
+  "people": {
+    "adhemar": "Adhemar of Le Puy",
+    "alexios": "Alexios I Komnenos",
+    "baldwin": "Baldwin of Boulogne",
+    "bohemond": "Bohemond of Taranto",
+    "emicho": "Emicho of Leiningen",
+    "godfrey": "Godfrey of Bouillon",
+    "hugh": "Hugh of Vermandois",
+    "kerbogha": "Kerbogha",
+    "kilij": "Kilij Arslan",
+    "peter-bartholomew": "Peter Bartholomew",
+    "peter-hermit": "Peter the Hermit",
+    "raymond": "Raymond of Toulouse",
+    "robert-flanders": "Robert of Flanders",
+    "robert-normandy": "Robert of Normandy",
+    "stephen": "Stephen of Blois",
+    "tancred": "Tancred",
+    "thoros": "Thoros of Edessa",
+    "urban": "Urban II",
+    "yaghi": "Yaghi Siyan"
+  },
+  "observations": [
+    {
+      "date": "1095-11-17", "place": "Clermont", "at": "01:15:59",
+      "actions": {
+        "urban": "Opened the council at Clermont. The account places his public appeal later in the council."
+      }
+    },
+    {
+      "date": "1096-02", "place": "Paris", "at": "01:47:46",
+      "actions": {
+        "hugh": "Led a council to discuss the aims and logistics of the expedition."
+      }
+    },
+    {
+      "date": "1096-05-18", "place": "Worms", "at": "01:32:11",
+      "dateNote": "The narrator places Emicho at Worms 15 days after the attack on Speyer on 3 May.",
+      "actions": {
+        "emicho": "Arrived at Worms, where his forces attacked the Jewish community and besieged the bishop’s palace."
+      }
+    },
+    {
+      "date": "1096-07-12", "place": "Serdica", "at": "01:38:54",
+      "actions": {
+        "peter-hermit": "Reached Serdica and met imperial envoys who arranged supplies and safe passage."
+      }
+    },
+    {
+      "date": "1096-07-12/1096-08-06", "place": "Constantinople", "at": "01:40:48",
+      "dateNote": "The account places the meeting between Peter’s arrival in Serdica on 12 July (01:38:54) and the crossing to Anatolia on 6 August (01:41:46).",
+      "actions": {
+        "peter-hermit": "Met the emperor after joining Walter’s contingent.",
+        "alexios": "Received Peter and advised the travellers to wait outside the walls for reinforcements."
+      }
+    },
+    {
+      "date": "1096-10", "place": "Bari", "at": "01:48:40",
+      "actions": {
+        "hugh": "Sent envoys to Dyrrachium before attempting the Adriatic crossing."
+      }
+    },
+    {
+      "date": "1096-12-12", "place": "Selymbria", "at": "01:51:18",
+      "actions": {
+        "godfrey": "Halted at Selymbria. His forces raided the countryside after a demand for Hugh’s release failed."
+      }
+    },
+    {
+      "date": "1096-12-12/1096-12-23", "place": "Constantinople", "at": "01:51:18",
+      "dateNote": "After the halt on 12 December and by 23 December. The account gives a deadline for the army’s arrival, leaving the day of the meeting uncertain.",
+      "actions": {
+        "godfrey": "Reached the Golden Horn with his army and learnt that Hugh was free.",
+        "hugh": "Waited outside Constantinople to reassure Godfrey that he was not a prisoner."
+      }
+    },
+    {
+      "date": "1097-04-26", "place": "Constantinople", "at": "01:59:04",
+      "actions": {
+        "raymond": "Swore a modified oath of non-aggression after negotiations with Alexios, then crossed the Bosphorus."
+      }
+    },
+    {
+      "date": "1097-05-14", "place": "Nicaea", "at": "02:04:57",
+      "actions": {
+        "kilij": "Returned to the vicinity of his besieged capital after learning the size of the approaching army."
+      }
+    },
+    {
+      "date": "1097-09-21", "place": "Tarsus", "at": "02:30:45",
+      "actions": {
+        "tancred": "Repelled a sortie by the Seljuk garrison outside Tarsus."
+      }
+    },
+    {
+      "date": "1097-09-22", "place": "Tarsus", "at": "02:31:07",
+      "dateNote": "The surrender came the morning after the battle on 21 September. Baldwin arrived that same day.",
+      "actions": {
+        "tancred": "Accepted the surrender and raised his banner. He left eastwards after a dispute with Baldwin.",
+        "baldwin": "Arrived beneath the walls and demanded a share of the spoils."
+      }
+    },
+    {
+      "date": "1097-10-20", "place": "Antioch", "at": "02:37:38",
+      "actions": {
+        "bohemond": "Took up a position outside St Paul’s Gate.",
+        "tancred": "Led the Italian Normans camped behind Bohemond.",
+        "godfrey": "Held the position facing the Gate of the Duke."
+      }
+    },
+    {
+      "date": "1098-03", "place": "Edessa", "at": "02:34:30",
+      "actions": {
+        "thoros": "Was killed in an uprising against his rule.",
+        "baldwin": "Took control of the city after the death of Thoros."
+      }
+    },
+    {
+      "date": "1098-03-07", "place": "Antioch", "at": "02:55:12",
+      "actions": {
+        "bohemond": "Brought up reinforcements from the rearguard when the supply convoy was ambushed.",
+        "godfrey": "Rallied troops in the camp and joined the fighting outside the walls.",
+        "yaghi": "Sent more troops from the garrison into the battle near the Bridge Gate."
+      }
+    },
+    {
+      "date": "1098-04", "place": "Antioch", "at": "02:58:52",
+      "actions": {
+        "tancred": "Secured a position near St George’s Gate. His party intercepted a caravan carrying provisions."
+      }
+    },
+    {
+      "date": "1098-06", "place": "Philomelion", "at": "03:18:24",
+      "actions": {
+        "alexios": "Camped with his army in Anatolia and received news of the siege of Antioch.",
+        "stephen": "Met Alexios and urged him to abandon the expedition to relieve Antioch."
+      }
+    },
+    {
+      "date": "1098-06-10", "place": "Antioch", "at": "03:12:11",
+      "actions": {
+        "peter-bartholomew": "Reported visions about a lance buried beneath the Basilica of St Peter."
+      }
+    },
+    {
+      "date": "1098-06-28", "place": "Antioch", "at": "03:14:01",
+      "actions": {
+        "bohemond": "Commanded the sortie and held the southern Italian contingent in reserve.",
+        "godfrey": "Led the Lotharingians and Germans out of the city.",
+        "adhemar": "Led the southern French contingent.",
+        "raymond": "Stayed inside the city with a small force to guard against the citadel.",
+        "hugh": "Led archers covering the river crossing.",
+        "kerbogha": "Received news of the sortie at his camp north of the city."
+      }
+    },
+    {
+      "date": "1098-07-14", "place": "Antioch", "at": "03:21:01",
+      "placeNote": "The account dates the agreement and discusses Bohemond’s work in Antioch. It does not specify the signing place.",
+      "actions": {
+        "bohemond": "Agreed terms with Genoa granting property and trading rights in Antioch."
+      }
+    },
+    {
+      "date": "1098-08-01", "place": "Antioch", "at": "03:24:38",
+      "actions": {
+        "adhemar": "Died during an epidemic after staying in the city with the poorer crusaders."
+      }
+    },
+    {
+      "date": "1099-02-14", "place": "Arqa", "at": "03:42:40",
+      "actions": {
+        "raymond": "Began a siege of the fortress near Tripoli."
+      }
+    },
+    {
+      "date": "1099-04-05", "place": "Arqa", "at": "03:47:07",
+      "actions": {
+        "peter-bartholomew": "Reported another vision in the siege camp and called for a test of the army’s faith."
+      }
+    },
+    {
+      "date": "1099-06-07", "place": "Jerusalem", "at": "03:52:43",
+      "actions": {
+        "tancred": "Returned from Bethlehem and found the main army making camp outside Jerusalem."
+      }
+    },
+    {
+      "date": "1099-07-14", "place": "Jerusalem", "at": "04:03:32",
+      "actions": {
+        "godfrey": "Attacked on the northern front after moving his siege tower to St Stephen’s Gate overnight.",
+        "raymond": "Attacked from the south, where heavy defensive fire forced the siege tower back."
+      }
+    },
+    {
+      "date": "1099-07-15", "place": "Jerusalem", "at": "04:05:34",
+      "actions": {
+        "godfrey": "Fought from the siege tower and ordered a bridge lowered onto the wall.",
+        "raymond": "Entered from the south as the defenders abandoned their posts.",
+        "tancred": "Offered protection to people sheltering on a roof during the massacre. Other crusaders killed them."
+      }
+    },
+    {
+      "date": "1099-07-29", "place": "Rome", "at": "04:20:51",
+      "actions": {
+        "urban": "Died before news of the capture of Jerusalem reached him."
+      }
+    },
+    {
+      "date": "1099-08-09", "place": "Jerusalem", "at": "04:15:57",
+      "actions": {
+        "godfrey": "Marched out to confront the approaching Fatimid army.",
+        "robert-flanders": "Supported Godfrey as he left the city."
+      }
+    },
+    {
+      "date": "1099-08-10", "place": "Ramleh", "at": "04:15:57",
+      "dateNote": "The meeting is described as the day after Godfrey marched out on 9 August.",
+      "actions": {
+        "godfrey": "Assembled with the other contingents at Ramleh.",
+        "raymond": "Joined Godfrey after initially refusing to march.",
+        "robert-normandy": "Joined Godfrey under pressure from his men."
+      }
+    },
+    {
+      "date": "1099-08-10", "place": "Jerusalem", "at": "04:16:05",
+      "dateNote": "The narrator describes Peter’s prayers alongside the meeting at Ramleh the day after 9 August.",
+      "actions": {
+        "peter-hermit": "Remained in Jerusalem with the clergy, praying for victory."
+      }
+    },
+    {
+      "date": "1099-08-12", "place": "Ascalon", "at": "04:17:22",
+      "actions": {
+        "raymond": "Led the right wing towards the Fatimid camp outside Ascalon.",
+        "godfrey": "Led the left wing in the surprise attack.",
+        "tancred": "Advanced in the centre alongside the two Roberts.",
+        "robert-flanders": "Advanced in the centre.",
+        "robert-normandy": "Advanced in the centre and rode into the vizier’s camp."
+      }
+    }
+  ]
+}

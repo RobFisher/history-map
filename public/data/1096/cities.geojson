@@ -98,5 +98,10 @@
 {"type": "Feature", "geometry": {"type": "Point", "coordinates": [35.084, 32.926]}, "properties": {"name": "Acre", "rank": 3, "source": "Wikidata", "wikidata": "Q126084", "revision": "2588463890"}},
 {"type": "Feature", "geometry": {"type": "Point", "coordinates": [35.2, 33.267]}, "properties": {"name": "Tyre", "rank": 3, "source": "Wikidata", "wikidata": "Q82070", "revision": "2582792057"}},
 {"type": "Feature", "geometry": {"type": "Point", "coordinates": [29.918, 40.763]}, "properties": {"name": "Nicomedia", "rank": 3, "source": "Wikidata", "wikidata": "Q209349", "revision": "2559265832"}},
-{"type": "Feature", "geometry": {"type": "Point", "coordinates": [34.9, 36.917]}, "properties": {"name": "Tarsus", "rank": 3, "source": "Wikidata", "wikidata": "Q134287", "revision": "2575922941"}}
+{"type": "Feature", "geometry": {"type": "Point", "coordinates": [34.9, 36.917]}, "properties": {"name": "Tarsus", "rank": 3, "source": "Wikidata", "wikidata": "Q134287", "revision": "2575922941"}},
+{"type": "Feature", "geometry": {"type": "Point", "coordinates": [28.268, 41.08]}, "properties": {"name": "Selymbria", "rank": 3, "source": "Wikidata", "wikidata": "Q12219946", "revision": "2567331771"}},
+{"type": "Feature", "geometry": {"type": "Point", "coordinates": [31.416, 38.359]}, "properties": {"name": "Philomelion", "rank": 3, "source": "Wikidata", "wikidata": "Q169974", "revision": "2574037847"}},
+{"type": "Feature", "geometry": {"type": "Point", "coordinates": [36.047, 34.531]}, "properties": {"name": "Arqa", "rank": 3, "source": "Wikidata", "wikidata": "Q2637191", "revision": "2581639994"}},
+{"type": "Feature", "geometry": {"type": "Point", "coordinates": [34.863, 31.928]}, "properties": {"name": "Ramleh", "rank": 3, "source": "Wikidata", "wikidata": "Q221447", "revision": "2582806424"}},
+{"type": "Feature", "geometry": {"type": "Point", "coordinates": [34.546, 31.662]}, "properties": {"name": "Ascalon", "rank": 3, "source": "Wikidata", "wikidata": "Q104664899", "revision": "2550143267"}}
 ]}

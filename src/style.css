@@ -198,3 +198,120 @@ dialog a { color: var(--gold); }
   -webkit-text-stroke: 2px #fff3d6a6;
 }
 .city button:hover, .realm button:hover { text-decoration: underline; }
+
+main { display: flex; position: relative; min-height: 0; min-width: 0; }
+.map { min-width: 0; min-height: 0; }
+.people {
+  order: -1;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 322px;
+  min-width: 0;
+  min-height: 0;
+  background: #101d2b;
+  border-right: 1px solid #ebca8d55;
+  padding: 16px;
+  gap: 10px;
+  font-size: 13px;
+}
+.people-title, .timeline, .place-title, .place-title a {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+}
+.people h2, .people h3 { margin: 0; font: 500 24px/1.25 'Source Serif', serif; }
+.people-title span, .caveat { font-size: 11px; color: var(--muted); }
+.people-title button { padding: 6px; }
+.people select, .timeline button, .calendar {
+  border: 1px solid #ffffff30;
+  border-radius: 7px;
+  background: #1b2c40;
+  color: inherit;
+  padding: 7px;
+  font: 500 13px Inter, sans-serif;
+  cursor: pointer;
+  min-height: 36px;
+  box-sizing: border-box;
+}
+.people select:focus-visible, .calendar:focus-within { outline: 2px solid var(--gold); }
+.timeline button:disabled { opacity: .4; cursor: default; }
+.timeline select { min-width: 0; flex: 1; text-align: center; color: var(--gold); }
+.calendar { position: relative; display: grid; place-items: center; overflow: hidden; }
+.calendar input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; }
+.calendar input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  cursor: pointer;
+}
+.observations { overflow-y: auto; padding-right: 4px; scrollbar-width: thin; }
+.observations section { border-top: 1px solid #ffffff26; padding: 12px 0; }
+.observations section:focus { outline: 1px solid var(--gold); outline-offset: -1px; }
+.place-title a, .related { font-size: 12px; color: var(--gold); }
+.place-title svg { width: 14px; }
+.observations p { line-height: 1.5; margin: 3px 0; color: var(--muted); }
+.observations .note { color: var(--gold); font-size: 12px; margin: 8px 0; }
+.action { margin-top: 12px; }
+.action button { padding: 0; font-weight: 650; text-align: left; }
+.action button:hover { background: transparent; color: var(--gold); text-decoration: underline; }
+.related { padding: 8px 0; }
+.caveat { padding-top: 10px; border-top: 1px solid #ffffff26; }
+.map .people-pin {
+  z-index: 1;
+  background: #101d2b;
+  color: #fff4db;
+  border: 2px solid var(--gold);
+  box-shadow: 0 2px 6px #0005;
+  padding: 7px 10px;
+  font: 600 12px Inter, sans-serif;
+  max-width: 142px;
+}
+.map .people-pin.maplibregl-marker-anchor-top::after { top: -6px; bottom: auto; }
+.map .people-pin.inferred { border-style: dashed; }
+.map .people-pin:hover { background: #25466b; }
+.map .people-pin::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  background: var(--gold);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid #101d2b;
+}
+@media (max-width: 850px) {
+  main { flex-direction: column; }
+  .people { order: 1; flex-basis: max(40%, 218px); padding: 10px 14px; gap: 6px; border-top: 1px solid #ebca8d55; }
+  .controls { bottom: 10px; }
+  main:has(.people) .controls { top: 10px; bottom: auto; }
+  .people h2, .people h3 { font-size: 21px; }
+  .layers button, .sources { gap: 5px; padding-inline: 3px; }
+}
+@media (max-width: 380px) {
+  .sources svg { display: none; }
+  .period { gap: 8px; font-size: 16px; }
+  .period span { padding-left: 8px; font-size: 12px; }
+}
+@media (min-width: 550px) and (max-width: 850px) and (max-height: 480px) {
+  main { flex-direction: row; }
+  .people { order: -1; flex-basis: 280px; overflow: auto; }
+  .observations { flex-shrink: 0; }
+}
+@media (max-width: 850px) and (max-height: 620px) {
+  main:has(.people) .controls { top: 5px; gap: 5px; }
+  main:has(.people) .controls button { width: 32px; height: 32px; }
+  main:has(.people) .controls svg { width: 16px; height: 16px; }
+}
+.itinerary { border-top: 1px solid #ffffff26; padding-block: 12px; }
+.itinerary h4 { margin: 0 0 6px; }
+.itinerary button {
+  width: 100%;
+  text-align: left;
+  justify-content: space-between;
+  padding: 7px;
+  font-size: 12px;
+}
+.itinerary span { text-align: right; font-size: 11px; }
+.itinerary [aria-current] { color: var(--gold); background: #25364a; }

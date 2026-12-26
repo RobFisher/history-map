@@ -26,7 +26,7 @@ class FirstCrusade(unittest.TestCase):
             else:
                 self.assertEqual(p["source"], "Wikidata")
                 self.assertTrue(p["wikidata"] and p["revision"])
-        self.assertEqual(len(locations), 100)
+        self.assertEqual(len(locations), 105)
         self.assertEqual(locations["Constantinople"], [28.95, 41.02])
         self.assertEqual(locations["Jerusalem"], [35.234, 31.777])
         self.assertEqual(locations["Clermont"], [3.08, 45.78])

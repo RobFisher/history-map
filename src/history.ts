@@ -1,4 +1,4 @@
-import { Marker, Popup, type Map } from 'maplibre-gl'
+import { LngLatBounds, Marker, Popup, type Map } from 'maplibre-gl'
 import type { FeatureCollection, Point } from 'geojson'
 
 export function formatCoordinates({ lat, lng }: { lat: number, lng: number }) {
@@ -66,7 +66,7 @@ function makeLabel(map: Map, popup: Popup, coordinates: number[], p: Place | Rea
     popup.setLngLat(location).setDOMContent(content).addTo(map)
   }
   return {
-    marker, element, text, city,
+    marker, element, text, city, name: p.name,
     minZoom: city ? [0, 1, 3.25, 4.7][p.rank] : p.minZoom,
     width: 0, height: 0,
   }
@@ -75,9 +75,14 @@ function makeLabel(map: Map, popup: Popup, coordinates: number[], p: Place | Rea
 type Label = ReturnType<typeof makeLabel>
 
 // Keep the anchor on the actual location. Only the name can change sides.
-function layout(map: Map, labels: Label[], visible: Visibility) {
+function layout(map: Map, labels: Label[], visible: Visibility, pins: Marker[]) {
   const { clientWidth, clientHeight } = map.getContainer()
-  const occupied: DOMRect[] = []
+  const occupied = pins.map(pin => {
+    const { x, y } = map.project(pin.getLngLat())
+    const { offsetWidth: width, offsetHeight: height } = pin.getElement()
+    const below = pin.getElement().classList.contains('maplibregl-marker-anchor-top')
+    return new DOMRect(x - width / 2, below ? y - 3 : y - height, width, height + 3)
+  })
   function fits(box: DOMRect) {
     return box.left > 2 && box.top > 2 && box.right < clientWidth - 2 && box.bottom < clientHeight - 2 &&
       !occupied.some(b => box.left < b.right + 4 && box.right > b.left - 4 &&
@@ -106,12 +111,47 @@ function layout(map: Map, labels: Label[], visible: Visibility) {
   }
 }
 
+type Pin = { place: string, label: string, inferred: boolean, select: () => void }
+
 export function addHistory(map: Map, onError: (error: unknown) => void) {
   const popup = new Popup({ offset: 10, maxWidth: '260px' })
   const controller = new AbortController()
   const labels: Label[] = []
   let visible: Visibility = { Borders: true, Cities: true }
-  const update = () => layout(map, labels, visible)
+  const pins: Marker[] = []
+  let selection: Pin[] = []
+  const update = () => layout(map, labels, visible, pins)
+  function showPeople(next: Pin[]) {
+    selection = next
+    popup.remove()
+    for (const pin of pins.splice(0)) pin.remove()
+    const bounds = new LngLatBounds()
+    const located = next.flatMap(pin => {
+      const city = labels.find(l => l.city && l.name === pin.place)
+      return city ? [{ ...pin, location: city.marker.getLngLat() }] : []
+    })
+    // Place the two labels on opposite sides of nearby sites such as Ramleh and Jerusalem.
+    located.sort((a, b) => b.location.lat - a.location.lat)
+    for (const { location, label, inferred, select } of located) {
+      const button = document.createElement('button')
+      button.className = 'people-pin' + (inferred ? ' inferred' : '')
+      button.textContent = label
+      button.setAttribute('aria-label', label)
+      button.onclick = event => {
+        event.stopPropagation()
+        select()
+      }
+      bounds.extend(location)
+      const anchor = pins.length ? 'top' : 'bottom'
+      pins.push(new Marker({ element: button, anchor, opacityWhenCovered: 0 })
+        .setLngLat(location).addTo(map))
+    }
+    if (pins.length) {
+      map.resize()
+      map.fitBounds(bounds, { maxZoom: pins.length > 1 ? 7 : 4, duration: 450, linear: true })
+    }
+    update()
+  }
   function measure() {
     for (const label of labels) {
       label.width = label.text.offsetWidth
@@ -130,6 +170,7 @@ export function addHistory(map: Map, onError: (error: unknown) => void) {
     for (const point of ordered) {
       labels.push(makeLabel(map, popup, point.geometry.coordinates, point.properties))
     }
+    if (selection.length) showPeople(selection)
     measure()
     document.fonts.ready.then(() => { if (!controller.signal.aborted) measure() })
     map.on('move', update)
@@ -141,6 +182,7 @@ export function addHistory(map: Map, onError: (error: unknown) => void) {
     if (features?.length) popup.setLngLat(lngLat).setDOMContent(details(features[0].properties.name)).addTo(map)
   })
   return {
+    showPeople,
     close: () => popup.remove(),
     setVisible(next: Visibility) {
       popup.remove()
@@ -155,6 +197,7 @@ export function addHistory(map: Map, onError: (error: unknown) => void) {
     remove() {
       controller.abort()
       popup.remove()
+      for (const pin of pins) pin.remove()
       for (const { marker } of labels) marker.remove()
     },
   }

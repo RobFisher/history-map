@@ -18,10 +18,12 @@ All three data sources were retrieved on 2026-12-26. Files under [public/data/10
 
 ### Cities
 
-[Cities GeoJSON](public/data/1096/cities.geojson) contains 100 selected centres and campaign sites. Each feature pairs a display name with a WGS84 point in longitude, latitude order. City names are editorial English labels, including period names such as Constantinople and Clermont. Display priority balances prominence, geography and relevance to the expedition. It is independent of the population estimates.
+[Cities GeoJSON](public/data/1096/cities.geojson) contains 105 selected centres and campaign sites. Each feature pairs a display name with a WGS84 point in longitude, latitude order. City names are editorial English labels, including period names such as Constantinople and Clermont. Display priority balances prominence, geography and relevance to the expedition. It is independent of the population estimates.
 
 - **84 European places** come from E. Buringh, Utrecht University, [European urban population, 700–2000](https://doi.org/10.17026/DANS-XZY-U62Q), DANS, version 1.1, [CC0](https://creativecommons.org/publicdomain/zero/1.0/). [Tab-separated data](https://ssh.datastations.nl/api/access/datafile/20415) · [Dataset metadata](https://ssh.datastations.nl/api/datasets/:persistentId/?persistentId=doi:10.17026/dans-xzy-u62q) · [Methodology](https://doi.org/10.1163/24523666-06010003). [cities.csv](scripts/data/cities.csv) maps original city keys to display names and priorities. The importer takes the nearest available year, 1100, converts decimal commas and scales population from thousands to people. The source marks some values as imputed or derived from proxies. A blank method does not imply a census.
-- **16 additional places** in Anatolia, the Levant, Egypt and Mesopotamia use [Wikidata structured data](https://www.wikidata.org/wiki/Wikidata:Licensing), CC0. [eastern-cities.csv](scripts/data/eastern-cities.csv) records each item ID, exact revision and P625 coordinate rounded to three decimal places. For example, [Nicaea](https://www.wikidata.org/wiki/Special:EntityData/Q739037.json?revision=2582789647). The points are approximate locators. These records have no population estimate.
+- **21 additional places** in Thrace, Anatolia, the Levant, Egypt and Mesopotamia use [Wikidata structured data](https://www.wikidata.org/wiki/Wikidata:Licensing), CC0. [eastern-cities.csv](scripts/data/eastern-cities.csv) records each item ID, exact revision and P625 coordinate rounded to three decimal places. For example, [Nicaea](https://www.wikidata.org/wiki/Special:EntityData/Q739037.json?revision=2582789647). The points are approximate locators. These records have no population estimate.
+
+The people layer uses five additional locators included in the count above. These are [Selymbria](https://www.wikidata.org/wiki/Q12219946), [Philomelion](https://www.wikidata.org/wiki/Q169974) (modern [Akşehir](https://www1.ku.de/ggf/ag/tabula_peutingeriana/trefferanzeige_en.php?id=1273)), [Arqa](https://www.wikidata.org/wiki/Q2637191), [Ramleh](https://www.wikidata.org/wiki/Q221447) and [Ascalon](https://www.wikidata.org/wiki/Q104664899).
 
 ### Rebuild the snapshot
 
@@ -30,6 +32,17 @@ Download the linked Cliopatria ZIP and DANS tab-separated file, then run the [im
 ```sh
 python3 scripts/prepare_1096.py cliopatria.geojson.zip cities.tab
 ```
+
+## People and dates
+
+The [observations](src/first-crusade.json) are a selective reading of the user-supplied transcript of [Kings and Generals, First Crusade](https://www.youtube.com/watch?v=kxfP_BSnmyw), reviewed on 2026-12-26. The local input is `transcripts/king_and_generals-first_crusade.txt` (SHA-256 `4ec2ee0f14daa8686b5ab887f0c4efd47a45dac2984990702b375376de0745dc`). No transcript licence was supplied. The application publishes original summaries and links to the video. It does not bundle the transcript.
+
+These are leads from one secondary account, pending independent corroboration. Each entry groups people at a place for one episode. The keys in `actions` refer to distinct people, including two Peters and two Roberts. The `at` field gives the start of a supporting passage in video time. The `place` field matches a city label and represents the general vicinity, including nearby camps and battlefields. Coordinate sources support the location of the city only.
+
+- Keep records in ascending `date` order. Use `YYYY-MM-DD` for a day, `YYYY-MM` for an unspecified day in a month, or `start/end` for a window of possible dates. The endpoints are inclusive for finding related evidence. A window never asserts continuous presence. Overlapping windows are ordered by their lower bounds for browsing only.
+- Dates follow the narration, with years supplied from campaign context and no calendar conversion. Record inferred days or windows in `dateNote` and inferred locations in `placeNote`. For example, [the Tarsus passage](https://www.youtube.com/watch?v=kxfP_BSnmyw&t=9067s) dates the battle and describes the surrender the following morning. The second date is derived. A solid pin still represents a claim in the documentary.
+- Distinguish people from their armies, intended destinations and namesakes. For example, the [majority of the army reaching Nicaea](https://www.youtube.com/watch?v=kxfP_BSnmyw&t=7436s) leaves individual arrivals unresolved. The [decision to return to Constantinople](https://www.youtube.com/watch?v=kxfP_BSnmyw&t=6142s) gives no arrival date for Peter.
+- Recorded stops can guide further research into routes. The browser neither connects them by straight lines nor carries a location forward to the next date. A second account should retain its own citation and dating, including any disagreements.
 
 ## Natural Earth
 
