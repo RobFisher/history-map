@@ -15,6 +15,7 @@ export const geography: StyleSpecification = {
     'atmosphere-blend': 0.4,
   },
   sources: {
+    journeys: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
     territories: { type: 'geojson', data: '/data/1096/territories.geojson' },
     relief: {
       type: 'raster',
@@ -47,6 +48,26 @@ export const geography: StyleSpecification = {
         'line-color': '#4e3929', 'line-opacity': 0.75,
         'line-width': ['interpolate', ['linear'], ['zoom'], 2, 0.6, 4, 1.35, 7, 2.25],
       },
+    },
+    {
+      id: 'paths', type: 'line', source: 'journeys',
+      filter: ['==', ['get', 'selected'], false],
+      layout: { 'line-cap': 'round' },
+      paint: {
+        'line-color': '#11284e', 'line-width': 3, 'line-dasharray': [0.1, 2.1],
+        'line-opacity': ['case', ['get', 'dim'], 0.3, 0.9],
+      },
+    },
+    {
+      id: 'highlighted-path', type: 'line', source: 'journeys',
+      filter: ['==', ['get', 'selected'], true],
+      layout: { 'line-cap': 'round' },
+      paint: { 'line-color': '#a31439', 'line-width': 5, 'line-dasharray': [0.1, 1.8] },
+    },
+    {
+      id: 'stops', type: 'circle', source: 'journeys',
+      filter: ['==', ['geometry-type'], 'Point'],
+      paint: { 'circle-color': '#a31439', 'circle-radius': 5, 'circle-stroke-color': '#fff3d8', 'circle-stroke-width': 2 },
     },
   ],
 }

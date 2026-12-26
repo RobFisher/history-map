@@ -1,36 +1,55 @@
 import { useEffect, useRef, useState } from 'react'
 import { CalendarDays, ChevronLeft, ChevronRight, ExternalLink, X } from 'lucide-react'
-import type { addHistory } from './history'
-import { dateLabel, people, timeline, videoLink } from './evidence'
+import type { addHistory, Pin } from './history'
+import { dateLabel, movement, people, timeline, videoLink } from './evidence'
 
 type Props = { history: ReturnType<typeof addHistory>, close: () => void }
 
 export function People({ history, close }: Props) {
   const [person, setPerson] = useState('')
   const [date, setDate] = useState('1097-09-22')
+  const [paths, setPaths] = useState(false)
+  const [lastKnown, setLastKnown] = useState(false)
   const list = useRef<HTMLDivElement>(null)
-  const { dates, current, previous, next, related, entries } = timeline(person, date)
+  const { current, previous, next, related, entries } = timeline(person, date)
+  const { dates } = timeline(paths || lastKnown ? '' : person, date)
+  const { journeys, earlier } = movement(date)
+  const carried = lastKnown ? earlier.filter(e => !person || e.id === person) : []
+  const hasPath = [...journeys].some(([id, stops]) =>
+    (!person || person === id) && stops.some(o => o.place !== stops[0].place))
 
   function follow(id: string) {
     setPerson(id)
     const itinerary = timeline(id, date)
-    if (!itinerary.current.length) setDate(itinerary.dates[0])
+    if (!paths && !lastKnown && !itinerary.current.length) setDate(itinerary.dates[0])
   }
+
+  useEffect(() => () => history.showPeople(), [history])
 
   useEffect(() => {
     list.current!.scrollTop = 0
-    history.showPeople(current.map(o => {
+    const pins = new Map<string, Pin>()
+    for (const o of current) {
       const ids = person ? [person] : Object.keys(o.actions)
       const who = ids.length === 1 ? people[ids[0]] : ids.length + ' people'
-      return {
+      pins.set(o.place, {
         place: o.place,
         label: `${o.place} · ${who}`,
         inferred: !!(o.dateNote || o.placeNote || o.date.length !== 10),
+        earlier: [],
         select: () => document.getElementById(o.at)?.focus(),
+      })
+    }
+    for (const { id, last } of carried) {
+      const pin: Pin = pins.get(last.place) ?? {
+        place: last.place, earlier: [],
+        select: () => document.getElementById('last-' + id)?.focus(),
       }
-    }))
-    return () => history.showPeople([])
-  }, [history, person, date])
+      pin.earlier.push({ name: people[id], date: dateLabel(last.date) })
+      pins.set(last.place, pin)
+    }
+    history.showPeople({ pins: [...pins.values()], journeys: paths ? journeys : undefined, person })
+  }, [history, person, date, paths, lastKnown])
 
   return (
     <aside className="people" aria-label="People">
@@ -47,7 +66,7 @@ export function People({ history, close }: Props) {
         <button aria-label="Previous observation" disabled={!previous}
           onClick={() => previous && setDate(previous)}><ChevronLeft /></button>
         <select aria-label="Observations by date" value={date} onChange={e => setDate(e.target.value)}>
-          {!current.length && <option value={date}>{dateLabel(date)}</option>}
+          {!dates.includes(date) && <option value={date}>{dateLabel(date)}</option>}
           {dates.map(d => <option key={d} value={d}>{dateLabel(d)}</option>)}
         </select>
         <button aria-label="Next observation" disabled={!next}
@@ -59,8 +78,16 @@ export function People({ history, close }: Props) {
             onChange={e => { if (e.target.value && e.target.validity.valid) setDate(e.target.value) }} />
         </label>
       </div>
+      <div className="movement-options">
+        <label><input type="checkbox" checked={paths} onChange={e => setPaths(e.target.checked)} />Paths</label>
+        <label className="last-option"><input type="checkbox" checked={lastKnown} onChange={e => setLastKnown(e.target.checked)} />Last known</label>
+      </div>
       <div className="observations" ref={list} aria-live="polite">
-        {!current.length && <p>No observation for this day. Use the arrows to jump to a recorded date.</p>}
+        {paths && <p className="path-key">
+          {hasPath ? 'Dotted paths show great-circle estimates between recorded stops.'
+            : 'A path needs two different places recorded by this date.'}
+        </p>}
+        {!current.length && !carried.length && <p>No observation for this day.</p>}
         {current.map(o => (
           <section key={o.at} id={o.at} tabIndex={-1}>
             <div className="place-title">
@@ -79,6 +106,19 @@ export function People({ history, close }: Props) {
             )}
           </section>
         ))}
+        {carried.length > 0 &&
+          <section className="last-known">
+            <h3>Last known</h3>
+            <p>Blue markers show earlier reports, dated below.</p>
+            {carried.map(({ id, last }) => (
+              <div key={id} className="last-row">
+                <button id={'last-' + id} onClick={() => follow(person ? '' : id)}>
+                  {people[id]}<span>{last.place} · {dateLabel(last.date)}</span>
+                </button>
+                <a href={videoLink(last.at)} target="_blank" rel="noreferrer" aria-label={`Source for ${people[id]}`}><ExternalLink /></a>
+              </div>
+            ))}
+          </section>}
         {related.map(d => <button className="related" key={d} onClick={() => setDate(d)}>
           Uncertain day · {dateLabel(d)} <ChevronRight />
         </button>)}
@@ -92,7 +132,7 @@ export function People({ history, close }: Props) {
               </button>
             ))}
           </nav>}
-        <p className="caveat">Pins mark the nearest city or site. Dashed pins indicate an uncertain date or place. Gaps in the account are left open.</p>
+        <p className="caveat">Pins mark the nearest city or site. Dashed pins indicate an uncertain date or place.</p>
       </div>
     </aside>
   )

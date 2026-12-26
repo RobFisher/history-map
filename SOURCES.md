@@ -42,7 +42,13 @@ These are leads from one secondary account, pending independent corroboration. E
 - Keep records in ascending `date` order. Use `YYYY-MM-DD` for a day, `YYYY-MM` for an unspecified day in a month, or `start/end` for a window of possible dates. The endpoints are inclusive for finding related evidence. A window never asserts continuous presence. Overlapping windows are ordered by their lower bounds for browsing only.
 - Dates follow the narration, with years supplied from campaign context and no calendar conversion. Record inferred days or windows in `dateNote` and inferred locations in `placeNote`. For example, [the Tarsus passage](https://www.youtube.com/watch?v=kxfP_BSnmyw&t=9067s) dates the battle and describes the surrender the following morning. The second date is derived. A solid pin still represents a claim in the documentary.
 - Distinguish people from their armies, intended destinations and namesakes. For example, the [majority of the army reaching Nicaea](https://www.youtube.com/watch?v=kxfP_BSnmyw&t=7436s) leaves individual arrivals unresolved. The [decision to return to Constantinople](https://www.youtube.com/watch?v=kxfP_BSnmyw&t=6142s) gives no arrival date for Peter.
-- Recorded stops can guide further research into routes. The browser neither connects them by straight lines nor carries a location forward to the next date. A second account should retain its own citation and dating, including any disagreements.
+- A second account should retain its own citation and dating, including any disagreements.
+
+### Derived paths and last known positions
+
+The optional layers use the same observations and city coordinates. [Date filtering](src/evidence.ts) includes the selected episode and earlier entries known by the start of the selection. An uncertain window becomes eligible at its upper bound and a month-only entry from the following month. Choosing a window or month explicitly shows that episode. The [path calculation](src/routes.ts) joins consecutive distinct sites with dotted great-circle arcs. Every leg is inferred. The map never draws a leg towards a future observation or interpolates a daily position along an arc.
+
+Last known positions retain the original date and video reference. The `deathsBy` entries stop the display of earlier positions after a reported death, while keeping the itinerary. The dates give upper bounds from the narration. In particular, [Thoros](https://www.youtube.com/watch?v=kxfP_BSnmyw&t=9282s) died during March 1098, [Yaghi Siyan](https://www.youtube.com/watch?v=kxfP_BSnmyw&t=11236s) by the account of 5 June 1098, and [Peter Bartholomew](https://www.youtube.com/watch?v=kxfP_BSnmyw&t=13776s) before the departure in the first week of May 1099. These bounds are editorial and should be revised as more evidence becomes available.
 
 ## Natural Earth
 

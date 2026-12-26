@@ -17,7 +17,12 @@ The map data and fonts are served locally. No API key, database or separate tile
 
 Turn on **People** in the footer. Pick a recorded date, step between observations with the arrows, or use the calendar to check a particular day. Choose a name to see that person's recorded stops. Select **All people** to see who else appears on the same date. A timestamp opens the relevant passage on YouTube.
 
-Try **10 August 1099** for two groups at different places, or **28 June 1098** for several people at Antioch. The latter date also links to a meeting reported only as occurring in June. The map leaves days with no observations blank. Borders stay at 1096.
+Try **10 August 1099** for two groups at different places, or **28 June 1098** for several people at Antioch. The latter date also links to a meeting reported only as occurring in June. Borders stay at 1096.
+
+Two options in the People panel are off by default. With either enabled, selecting a person keeps the current date.
+
+- **Paths** draws dotted great-circle arcs between successive recorded places up to the selected date. Choose a person to highlight their path in red. These connections can cross water or mountains and do not establish how someone travelled.
+- **Last known** adds blue markers for people with an earlier observation and no entry for the selection. The number counts people at that site. Select a name to see the place and date on the map. For example, Robert of Flanders appears at Jerusalem on 9 August 1099. On 10 August his marker still shows the 9 August report. His path reaches Ascalon on 12 August.
 
 The [sample observations](src/first-crusade.json) are provisional. See [how they were extracted](SOURCES.md#people-and-dates) before extending them. Run `node --test scripts/test-evidence.mjs` to check the data and date filtering. With the local transcript present, the tests also verify the timestamp references.
 

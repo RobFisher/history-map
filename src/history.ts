@@ -1,5 +1,7 @@
-import { LngLatBounds, Marker, Popup, type Map } from 'maplibre-gl'
+import { LngLatBounds, Marker, Popup, type GeoJSONSource, type Map as LibreMap } from 'maplibre-gl'
 import type { FeatureCollection, Point } from 'geojson'
+import type { Observation } from './evidence'
+import { routeFeatures } from './routes'
 
 export function formatCoordinates({ lat, lng }: { lat: number, lng: number }) {
   return `${Math.abs(lat).toFixed(2)}° ${lat < 0 ? 'S' : 'N'} · ${Math.abs(lng).toFixed(2)}° ${lng < 0 ? 'W' : 'E'}`
@@ -40,7 +42,7 @@ function details(name: string, city?: Place) {
   return content
 }
 
-function makeLabel(map: Map, popup: Popup, coordinates: number[], p: Place | Realm) {
+function makeLabel(map: LibreMap, popup: Popup, coordinates: number[], p: Place | Realm) {
   const element = document.createElement('div')
   const text = document.createElement('button')
   const city = 'rank' in p
@@ -66,7 +68,7 @@ function makeLabel(map: Map, popup: Popup, coordinates: number[], p: Place | Rea
     popup.setLngLat(location).setDOMContent(content).addTo(map)
   }
   return {
-    marker, element, text, city, name: p.name,
+    marker, element, text, city,
     minZoom: city ? [0, 1, 3.25, 4.7][p.rank] : p.minZoom,
     width: 0, height: 0,
   }
@@ -75,18 +77,43 @@ function makeLabel(map: Map, popup: Popup, coordinates: number[], p: Place | Rea
 type Label = ReturnType<typeof makeLabel>
 
 // Keep the anchor on the actual location. Only the name can change sides.
-function layout(map: Map, labels: Label[], visible: Visibility, pins: Marker[]) {
+function layout(map: LibreMap, labels: Label[], visible: Visibility, pins: Marker[]) {
   const { clientWidth, clientHeight } = map.getContainer()
-  const occupied = pins.map(pin => {
-    const { x, y } = map.project(pin.getLngLat())
-    const { offsetWidth: width, offsetHeight: height } = pin.getElement()
-    const below = pin.getElement().classList.contains('maplibregl-marker-anchor-top')
-    return new DOMRect(x - width / 2, below ? y - 3 : y - height, width, height + 3)
-  })
+  const occupied: DOMRect[] = []
+  const controls = map.getContainer().parentElement?.querySelector('.controls')?.getBoundingClientRect()
+  if (controls) {
+    const frame = map.getContainer().getBoundingClientRect()
+    occupied.push(new DOMRect(controls.x - frame.x, controls.y - frame.y, controls.width, controls.height))
+  }
   function fits(box: DOMRect) {
     return box.left > 2 && box.top > 2 && box.right < clientWidth - 2 && box.bottom < clientHeight - 2 &&
       !occupied.some(b => box.left < b.right + 4 && box.right > b.left - 4 &&
         box.top < b.bottom + 4 && box.bottom > b.top - 4)
+  }
+  // Draw a leader back to the site if a count would overlap another pin.
+  for (const pin of pins) {
+    const { x, y } = map.project(pin.getLngLat())
+    const el = pin.getElement()
+    const { offsetWidth: width, offsetHeight: height } = el
+    if (!el.classList.contains('compact')) {
+      const below = el.classList.contains('maplibregl-marker-anchor-top')
+      occupied.push(new DOMRect(x - width / 2, below ? y - 3 : y - height, width, height + 3))
+      continue
+    }
+    if (x < 0 || x > clientWidth || y < 0 || y > clientHeight) continue
+    const box = new DOMRect(x - width / 2, y - height / 2, width, height)
+    let dx = 0, dy = 0
+    for (let i = 0; !fits(box) && i < 64; i++) {
+      const radius = 25 * (1 + Math.floor(i / 16))
+      dx = Math.round(radius * Math.sin(i * Math.PI / 8))
+      dy = -Math.round(radius * Math.cos(i * Math.PI / 8))
+      box.x = x + dx - width / 2
+      box.y = y + dy - height / 2
+    }
+    el.style.translate = `${dx}px ${dy}px`
+    el.style.setProperty('--length', Math.hypot(dx, dy) + 'px')
+    el.style.setProperty('--angle', Math.atan2(-dy, -dx) + 'rad')
+    occupied.push(box)
   }
   for (const { marker, element, text, city, minZoom, width, height } of labels) {
     element.style.visibility = 'hidden'
@@ -111,44 +138,86 @@ function layout(map: Map, labels: Label[], visible: Visibility, pins: Marker[]) 
   }
 }
 
-type Pin = { place: string, label: string, inferred: boolean, select: () => void }
+export type Pin = {
+  place: string
+  label?: string
+  inferred?: boolean
+  earlier: { name: string, date: string }[]
+  select: () => void
+}
 
-export function addHistory(map: Map, onError: (error: unknown) => void) {
+type PeopleLayer = {
+  pins: Pin[]
+  journeys?: Map<string, Observation[]>
+  person: string
+}
+
+export function addHistory(map: LibreMap, onError: (error: unknown) => void) {
   const popup = new Popup({ offset: 10, maxWidth: '260px' })
   const controller = new AbortController()
   const labels: Label[] = []
   let visible: Visibility = { Borders: true, Cities: true }
   const pins: Marker[] = []
-  let selection: Pin[] = []
+  let selection: PeopleLayer | undefined
+  const citiesByName = new Map<string, [number, number]>()
   const update = () => layout(map, labels, visible, pins)
-  function showPeople(next: Pin[]) {
+
+  function showPeople(next?: PeopleLayer) {
     selection = next
     popup.remove()
     for (const pin of pins.splice(0)) pin.remove()
+    const source = map.getSource<GeoJSONSource>('journeys')
+    if (!source || !citiesByName.size) return
     const bounds = new LngLatBounds()
-    const located = next.flatMap(pin => {
-      const city = labels.find(l => l.city && l.name === pin.place)
-      return city ? [{ ...pin, location: city.marker.getLngLat() }] : []
+    const { pins: sites = [], journeys, person = '' } = next ?? {}
+    const routes = routeFeatures(journeys ?? new Map(), person, citiesByName)
+    source.setData(routes)
+    let hasPath = false
+    let arrivingFromNorth = false
+    for (const { properties, geometry } of routes.features) {
+      if (properties?.dim || geometry.type !== 'LineString') continue
+      hasPath = true
+      arrivingFromNorth = geometry.coordinates[0][1] > geometry.coordinates.at(-1)![1]
+      for (const [lng, lat] of geometry.coordinates) bounds.extend([lng, lat])
+    }
+
+    const located = sites.flatMap(pin => {
+      const location = citiesByName.get(pin.place)
+      return location ? [{ ...pin, location }] : []
     })
-    // Place the two labels on opposite sides of nearby sites such as Ramleh and Jerusalem.
-    located.sort((a, b) => b.location.lat - a.location.lat)
-    for (const { location, label, inferred, select } of located) {
+    // Keep neighbouring current sites (Ramleh and Jerusalem) on opposite sides.
+    located.sort((a, b) => Number(!!b.label) - Number(!!a.label) || b.location[1] - a.location[1])
+    for (const { location, place, label, earlier, inferred, select } of located) {
       const button = document.createElement('button')
       button.className = 'people-pin' + (inferred ? ' inferred' : '')
-      button.textContent = label
-      button.setAttribute('aria-label', label)
+      if (label) button.textContent = label
+      const compact = !person && !label
+      if (earlier.length) {
+        const badge = document.createElement('span')
+        badge.className = 'last-badge'
+        badge.textContent = person ? `${place} · ${earlier[0].date}` : String(earlier.length)
+        button.append(badge)
+        const names = earlier.map(e => `${e.name} · ${e.date}`)
+        button.title = [place + ' · Last known', ...names].join('\n')
+        button.setAttribute('aria-label', [label, button.title].filter(Boolean).join(' · '))
+        if (!label) button.classList.add('previous-pin')
+        if (compact) button.classList.add('compact')
+      } else if (label) button.setAttribute('aria-label', label)
       button.onclick = event => {
         event.stopPropagation()
         select()
       }
       bounds.extend(location)
-      const anchor = pins.length ? 'top' : 'bottom'
+      const below = person ? arrivingFromNorth : pins.length > 0
+      const anchor = compact ? 'center' : below ? 'top' : 'bottom'
       pins.push(new Marker({ element: button, anchor, opacityWhenCovered: 0 })
         .setLngLat(location).addTo(map))
     }
-    if (pins.length) {
+    if (!bounds.isEmpty()) {
       map.resize()
-      map.fitBounds(bounds, { maxZoom: pins.length > 1 ? 7 : 4, duration: 450, linear: true })
+      const { clientWidth, clientHeight } = map.getContainer()
+      const padding = Math.min(90, clientHeight * 0.34, clientWidth * 0.25)
+      map.fitBounds(bounds, { padding, maxZoom: hasPath || pins.length > 1 ? 7 : 4, duration: 450, linear: true })
     }
     update()
   }
@@ -170,13 +239,18 @@ export function addHistory(map: Map, onError: (error: unknown) => void) {
     for (const point of ordered) {
       labels.push(makeLabel(map, popup, point.geometry.coordinates, point.properties))
     }
-    if (selection.length) showPeople(selection)
+    for (const { properties, geometry } of cities) {
+      const [lng, lat] = geometry.coordinates
+      citiesByName.set(properties.name, [lng, lat])
+    }
+    if (selection) showPeople(selection)
     measure()
     document.fonts.ready.then(() => { if (!controller.signal.aborted) measure() })
     map.on('move', update)
     map.on('idle', update)
     map.on('resize', measure)
   }
+  map.once('load', () => { if (selection) showPeople(selection) })
   load().catch(error => { if (!controller.signal.aborted) onError(error) })
   map.on('click', 'territories', ({ features, lngLat }) => {
     if (features?.length) popup.setLngLat(lngLat).setDOMContent(details(features[0].properties.name)).addTo(map)

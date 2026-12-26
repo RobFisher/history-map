@@ -283,7 +283,7 @@ main { display: flex; position: relative; min-height: 0; min-width: 0; }
 }
 @media (max-width: 850px) {
   main { flex-direction: column; }
-  .people { order: 1; flex-basis: max(40%, 218px); padding: 10px 14px; gap: 6px; border-top: 1px solid #ebca8d55; }
+  .people { order: 1; flex-basis: max(42%, 240px); padding: 10px 14px; gap: 6px; border-top: 1px solid #ebca8d55; }
   .controls { bottom: 10px; }
   main:has(.people) .controls { top: 10px; bottom: auto; }
   .people h2, .people h3 { font-size: 21px; }
@@ -315,3 +315,43 @@ main { display: flex; position: relative; min-height: 0; min-width: 0; }
 }
 .itinerary span { text-align: right; font-size: 11px; }
 .itinerary [aria-current] { color: var(--gold); background: #25364a; }
+
+.movement-options, .movement-options label, .last-row { display: flex; align-items: center; }
+.movement-options { gap: 22px; }
+.movement-options label { cursor: pointer; gap: 7px; padding: 3px 0; }
+.movement-options input { margin: 0; accent-color: var(--gold); width: 16px; height: 16px; }
+.observations .path-key { font-size: 12px; margin: 0 0 10px; }
+.last-row { justify-content: space-between; padding: 4px 0; }
+.last-row button { display: grid; justify-items: start; text-align: left; gap: 4px; padding: 5px; }
+.last-row span { color: #a5d6ed; font-size: 12px; }
+.last-row a { padding: 6px; color: var(--gold); }
+.last-row svg { width: 15px; }
+.last-badge { background: #b5e0f2; color: #11283b; padding: 3px 5px; border-radius: 4px; font-size: 11px; }
+.map .previous-pin { background: #b5e0f2; padding: 1px; border-color: #11283b; }
+.map .previous-pin::after { background: #b5e0f2; }
+.last-option, .last-known h3 { color: #b5e0f2; }
+.last-option input { accent-color: #b5e0f2; }
+.map .previous-pin.compact {
+  z-index: 0;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+}
+.map .previous-pin.compact:hover { z-index: 2; border-color: #fff; }
+.map .previous-pin.compact::after {
+  left: 50%;
+  top: 50%;
+  width: var(--length, 0px);
+  height: 1px;
+  border: 0;
+  background: #11283b;
+  border-radius: 0;
+  transform-origin: left;
+  transform: rotate(var(--angle, 0rad));
+  pointer-events: none;
+  z-index: -1;
+}
+.map .compact .last-badge { padding: 0; }
+@media (max-width: 850px) and (max-height: 620px) {
+  .map .people-pin:not(.compact) { max-width: 120px; font-size: 10px; padding: 4px; }
+}

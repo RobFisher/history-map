@@ -21,6 +21,13 @@
     "urban": "Urban II",
     "yaghi": "Yaghi Siyan"
   },
+  "deathsBy": {
+    "thoros": { "date": "1098-03-31", "at": "02:34:42" },
+    "yaghi": { "date": "1098-06-05", "at": "03:07:16" },
+    "adhemar": { "date": "1098-08-01", "at": "03:24:52" },
+    "peter-bartholomew": { "date": "1099-05-07", "at": "03:49:36" },
+    "urban": { "date": "1099-07-29", "at": "04:20:51" }
+  },
   "observations": [
     {
       "date": "1095-11-17", "place": "Clermont", "at": "01:15:59",

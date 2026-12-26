@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import test from 'node:test'
-import { dateLabel, observations, people, timeline, videoLink } from '../src/evidence.ts'
+import { dateLabel, deathsBy, movement, observations, people, timeline, videoLink } from '../src/evidence.ts'
+import { greatCircle, routeFeatures } from '../src/routes.ts'
 
 const transcript = new URL('../transcripts/king_and_generals-first_crusade.txt', import.meta.url)
 
@@ -33,6 +34,7 @@ test('all observations resolve to map places, named people and valid dates in or
 test('video links start at transcript cues', { skip: !existsSync(transcript) }, () => {
   const timestamps = new Set(readFileSync(transcript, 'utf8').split(/\r?\n/).map(line => line.slice(0, 8)))
   for (const o of observations) assert.ok(timestamps.has(o.at), o.at)
+  for (const death of Object.values(deathsBy)) assert.ok(timestamps.has(death.at), death.at)
   assert.equal(videoLink('02:31:07'), 'https://www.youtube.com/watch?v=kxfP_BSnmyw&t=9067s')
 })
 
@@ -61,4 +63,55 @@ test('unknown days, windows and months never become daily positions', () => {
   assert.deepEqual(meeting.related, ['1096-07-12/1096-08-06'])
   assert.equal(meeting.current.length, 0)
   assert.equal(timeline('peter-hermit', '1096-07-12').current[0].place, 'Serdica')
+})
+
+test('last known separates the two Roberts and expires when a new observation arrives', () => {
+  const { journeys, earlier } = movement('1099-08-10')
+  assert.deepEqual(journeys.get('robert-flanders').map(o => o.place), ['Jerusalem'])
+  const robert = earlier.find(e => e.id === 'robert-flanders')
+  assert.equal(robert.last.date, '1099-08-09')
+  assert.equal(robert.last.place, 'Jerusalem')
+  assert.ok(!earlier.some(e => e.id === 'robert-normandy'))
+  assert.ok(!movement('1099-08-08').journeys.has('robert-flanders'))
+  assert.ok(!movement('1099-08-12').earlier.some(e => e.id === 'robert-flanders'))
+  assert.equal(movement('1099-08-13').earlier.find(e => e.id === 'robert-flanders').last.place, 'Ascalon')
+})
+
+test('windows and months are not used prematurely, and death ends carry-forward only', () => {
+  const last = (id, date) => movement(date).journeys.get(id)?.at(-1).place
+  assert.equal(last('alexios', '1096-07-25'), undefined)
+  assert.equal(last('alexios', '1096-07-12/1096-08-06'), 'Constantinople')
+  assert.equal(last('alexios', '1096-08-06'), 'Constantinople')
+  assert.equal(last('alexios', '1098-06-28'), 'Constantinople')
+  assert.equal(last('alexios', '1098-07-01'), 'Philomelion')
+  const after = movement('1099-08-10')
+  for (const id of Object.keys(deathsBy)) {
+    assert.ok(after.journeys.has(id))
+    assert.ok(!after.earlier.some(e => e.id === id))
+  }
+})
+
+test('paths stop at the selected date, skip repeat sites and distinguish the selected person', () => {
+  const data = JSON.parse(readFileSync(new URL('../public/data/1096/cities.geojson', import.meta.url)))
+  const cities = new Map(data.features.map(f => [f.properties.name, f.geometry.coordinates]))
+  const features = (date, id) => routeFeatures(movement(date).journeys, id, cities).features
+  const selected = (date, id) => features(date, id).filter(f => f.properties.selected)
+  assert.equal(selected('1099-08-10', 'robert-flanders').length, 0)
+  const lines = selected('1099-08-10', 'godfrey').filter(f => f.geometry.type === 'LineString')
+  assert.deepEqual(lines.map(f => f.geometry.coordinates.at(-1)),
+    ['Constantinople', 'Antioch', 'Jerusalem', 'Ramleh'].map(p => cities.get(p)))
+  const later = features('1099-08-12', 'robert-flanders')
+  assert.ok(later.every(f => f.properties.dim === (f.properties.id !== 'robert-flanders')))
+  const leg = later.find(f => f.properties.selected && f.geometry.type === 'LineString')
+  assert.deepEqual(leg.geometry.coordinates[0], cities.get('Jerusalem'))
+  assert.deepEqual(leg.geometry.coordinates.at(-1), cities.get('Ascalon'))
+})
+
+test('great-circle arcs bend poleward between northern sites at equal latitude', () => {
+  const arc = greatCircle([-30, 45], [30, 45])
+  assert.deepEqual(arc[0], [-30, 45])
+  assert.deepEqual(arc.at(-1), [30, 45])
+  const [lon, lat] = arc[Math.floor(arc.length / 2)]
+  assert.ok(Math.abs(lon) < 0.5)
+  assert.ok(Math.abs(lat - 49.1066) < 0.01)
 })
