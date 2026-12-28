@@ -1,2 +1,5 @@
 node_modules/
 dist/
+
+# Local source for the optional timestamp checks (see SOURCES.md).
+/transcripts/king_and_generals-first_crusade.txt
