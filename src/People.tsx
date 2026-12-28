@@ -1,8 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
-import { CalendarDays, ChevronLeft, ChevronRight, ExternalLink, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { ChevronRight, ExternalLink, X } from 'lucide-react'
+import { Transport, usePlayback } from './Transport'
+import { dateAt } from './calendar'
+import { estimateLabel, positionsAt, type Estimate } from './travel'
 import type { addHistory } from './history'
 import { badge, borders } from './badges'
 import { dateLabel, movement, people, timeline, videoLink } from './evidence'
+
+const allDates = timeline('', '').dates
 
 type Props = { history: ReturnType<typeof addHistory>, close: () => void }
 
@@ -14,32 +19,44 @@ function Shield({ id }: { id: string }) {
 
 export function People({ history, close }: Props) {
   const [person, setPerson] = useState('')
-  const [date, setDate] = useState('1097-09-22')
+  const playback = usePlayback('1097-09-22')
+  const { date, cursor, seek, direction } = playback
+  const [interpolate, setInterpolate] = useState(true)
   const [paths, setPaths] = useState(false)
   const [lastKnown, setLastKnown] = useState(false)
   const list = useRef<HTMLDivElement>(null)
-  const { current, previous, next, related, entries } = timeline(person, date)
-  const { dates } = timeline(paths || lastKnown ? '' : person, date)
-  const { journeys, earlier } = movement(date)
-  const carried = lastKnown ? earlier.filter(e => !person || e.id === person) : []
+  const { current, previous, next, related, entries, dates } = useMemo(() => timeline(person, date), [person, date])
+  const availableDates = paths || lastKnown ? allDates : dates
+  const { journeys, reported, earlier } = useMemo(() => movement(date), [date])
+  const estimates = interpolate ? positionsAt(cursor) : new Map<string, Estimate>()
+  const recorded = new Set(reported.map(pin => pin.id))
+  const allEstimated = [...estimates.values()].filter(e => !recorded.has(e.id))
+  const allCarried = lastKnown ? earlier.filter(e => !estimates.has(e.id)) : []
+  // Following someone filters the panel, but the map keeps everyone on this date.
+  const estimated = allEstimated.filter(e => !person || person === e.id)
+  const carried = allCarried.filter(e => !person || person === e.id)
   const hasPath = [...journeys].some(([id, stops]) =>
-    (!person || person === id) && stops.some(o => o.place !== stops[0].place))
+    (!person || person === id) && stops.some(o => o.place !== stops[0].place)) ||
+    [...estimates.values()].some(e => (!person || person === e.id) && e.from.place !== e.to.place && e.progress > 0)
 
   function follow(id: string) {
     setPerson(id)
     const itinerary = timeline(id, date)
-    if (!paths && !lastKnown && !itinerary.current.length) setDate(itinerary.dates[0])
+    if (id && !paths && !lastKnown && !estimates.has(id) && !itinerary.current.length) seek(itinerary.dates[0])
   }
 
   useEffect(() => () => history.showPeople(), [history])
 
   useEffect(() => {
-    list.current!.scrollTop = 0
-    const pins = current.flatMap(observation =>
-      (person ? [person] : Object.keys(observation.actions)).map(id => ({ id, observation })))
-    for (const { id, last } of carried) pins.push({ id, observation: last })
-    history.showPeople({ pins, journeys: paths ? journeys : undefined, person, date })
-  }, [history, person, date, paths, lastKnown])
+    if (!direction) list.current!.scrollTop = 0
+  }, [person, date, paths, lastKnown, interpolate])
+
+  useEffect(() => {
+    const pins = [...reported]
+    for (const { id, last } of allCarried) pins.push({ id, observation: last })
+    for (const { id, from } of allEstimated) pins.push({ id, observation: from })
+    history.showPeople({ pins, estimates, cursor, journeys: paths ? journeys : undefined, person, date, follow })
+  }, [history, person, cursor, paths, lastKnown, interpolate])
 
   function personButton(id: string) {
     return {
@@ -59,37 +76,23 @@ export function People({ history, close }: Props) {
         <h2>People</h2>
         <span>Kings and Generals · Unverified</span>
         <button aria-label="Close people" onClick={close}><X /></button>
-      </div>
-      <select aria-label="Follow a person" value={person} onChange={e => follow(e.target.value)}>
-        <option value="">All people</option>
-        {Object.entries(people).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-      </select>
-      <div className="timeline">
-        <button aria-label="Previous observation" disabled={!previous}
-          onClick={() => previous && setDate(previous)}><ChevronLeft /></button>
-        <select aria-label="Observations by date" value={date} onChange={e => setDate(e.target.value)}>
-          {!dates.includes(date) && <option value={date}>{dateLabel(date)}</option>}
-          {dates.map(d => <option key={d} value={d}>{dateLabel(d)}</option>)}
+        <select aria-label="Follow a person" value={person} onChange={e => follow(e.target.value)}>
+          <option value="">All people</option>
+          {Object.entries(people).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
         </select>
-        <button aria-label="Next observation" disabled={!next}
-          onClick={() => next && setDate(next)}><ChevronRight /></button>
-        <label className="calendar" title="Choose a specific day">
-          <CalendarDays />
-          <input type="date" aria-label="Choose a specific day" min="1095-01-01" max="1099-12-31"
-            value={date.length === 10 ? date : ''}
-            onChange={e => { if (e.target.value && e.target.validity.valid) setDate(e.target.value) }} />
-        </label>
       </div>
+      <Transport playback={playback} previous={previous} next={next} dates={availableDates} />
       <div className="movement-options">
+        <label className="estimate-option"><input type="checkbox" checked={interpolate} onChange={e => setInterpolate(e.target.checked)} />Estimates</label>
         <label><input type="checkbox" checked={paths} onChange={e => setPaths(e.target.checked)} />Paths</label>
         <label className="last-option"><input type="checkbox" checked={lastKnown} onChange={e => setLastKnown(e.target.checked)} />Last known</label>
       </div>
-      <div className="observations" ref={list} aria-live="polite">
+      <div className="observations" ref={list} aria-live={direction ? 'off' : 'polite'}>
         {paths && <p className="path-key">
-          {hasPath ? 'Dotted paths show great-circle estimates between recorded stops.'
-            : 'A path needs two different places recorded by this date.'}
+          {hasPath ? 'Dotted paths follow estimated great-circle routes.'
+            : 'No path to show yet.'}
         </p>}
-        {!current.length && !carried.length && <p>No observation for this day.</p>}
+        {!current.length && !estimated.length && !carried.length && <p>No observation for this day.</p>}
         {current.map(o => (
           <section key={o.at} id={o.at} tabIndex={-1}>
             <div className="place-title">
@@ -103,10 +106,27 @@ export function People({ history, close }: Props) {
               <div key={id} className="action">
                 <button {...personButton(id)}><Shield id={id} />{people[id]}</button>
                 <p>{action}</p>
+                {estimates.has(id) && <p className="note">Estimated travel · {estimateLabel(estimates.get(id)!)}</p>}
               </div>
             )}
           </section>
         ))}
+        {estimated.length > 0 &&
+          <section className="estimates">
+            <h3>Estimated positions</h3>
+            <p>Gold diamonds mark assumed routes and stays.</p>
+            {estimated.map(e => (
+              <div key={e.id} className="last-row">
+                <button {...personButton(e.id)}>
+                  <Shield id={e.id} />
+                  <span>{people[e.id]}<small>{estimateLabel(e)}</small>
+                    {e.from.place !== e.to.place && e.progress < 1 &&
+                      <small>{dateLabel(dateAt(e.depart))} – {dateLabel(dateAt(e.arrive))}</small>}
+                  </span>
+                </button>
+              </div>
+            ))}
+          </section>}
         {carried.length > 0 &&
           <section className="last-known">
             <h3>Last known</h3>
@@ -121,7 +141,7 @@ export function People({ history, close }: Props) {
               </div>
             ))}
           </section>}
-        {related.map(d => <button className="related" key={d} onClick={() => setDate(d)}>
+        {related.map(d => <button className="related" key={d} onClick={() => seek(d)}>
           Uncertain day · {dateLabel(d)} <ChevronRight />
         </button>)}
         {person && entries.length > 1 &&
@@ -129,7 +149,7 @@ export function People({ history, close }: Props) {
             <h4>Recorded stops</h4>
             {entries.map(o => (
               <button key={o.date} aria-current={o.date === date ? 'date' : undefined}
-                onClick={() => setDate(o.date)}>
+                onClick={() => seek(o.date)}>
                 {o.place} <span>{dateLabel(o.date)}</span>
               </button>
             ))}

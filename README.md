@@ -15,16 +15,19 @@ The map data and fonts are served locally. No API key, database or separate tile
 
 ## Following people, 1095–1099
 
-Turn on **People** in the footer. Pick a recorded date, step between observations with the arrows, or use the calendar to check a particular day. Changing the date keeps the map centre and zoom fixed, even if the next stop is off screen. Choose a name to see that person's recorded stops. Select **All people** to see who else appears on the same date. A timestamp opens the relevant passage on YouTube.
+Turn on **People** in the footer. Choose a recorded date from the menu or use the calendar for any day from 1 January 1095 to 31 December 1099. The skip buttons move between recorded episodes for the selected person or everyone. For calendar steps, select **Day**, **Week**, **Month** or **Year** and use the arrows on either side. Shorter months stop at their last day.
 
-Each person has a coloured shield with initials that match their entry in the panel. Hover over a shield or name to identify the person, place and date. Click a shield to find the corresponding entry, then choose the name to follow that person. Shields spread out around nearby sites. Follow the thin line to the location dot. A dashed line indicates uncertainty. The key at the foot of the panel explains rim colours.
+Play forwards or backwards at 1, 3, 7, 14, 30, 90, 180 or 365 days per second. Change speed during playback or pause to inspect a position. Choosing a date or stepping pauses playback. The clock also stops at either limit or when the tab is hidden. Date changes keep the camera fixed, even if someone goes off screen. Borders stay at 1096.
 
-Try **10 August 1099** for two groups at different places, or **28 June 1098** for several people at Antioch. The latter date also links to a meeting reported only as occurring in June. Borders stay at 1096.
+Try following **Tancred** from **22 September 1097** with **Paths** on. At 7 days per second his shield travels from Tarsus to Antioch in four seconds. Select **All people** to see the other journeys. A timestamp opens the relevant passage on YouTube.
 
-Two options in the People panel are off by default. With either enabled, selecting a person keeps the current date.
+Hover over a shield or name to identify the person, place and date. Click a shield to find its panel entry, then choose the name to follow that person. Other people remain visible with slightly dimmer shields. Click a dimmed shield to follow that person instead.
 
-- **Paths** draws dotted great-circle arcs between successive recorded places up to the selected date. Choose a person to highlight their path in red. These connections can cross water or mountains and do not establish how someone travelled.
-- **Last known** shows a shield with a blue clock for each person with an earlier observation and no entry for the selection. Select a name to see the place and date on the map. For example, Robert of Flanders appears at Jerusalem on 9 August 1099. On 10 August his marker still shows the 9 August report. His path reaches Ascalon on 12 August.
+Shields spread out around nearby sites. Follow the thin line to the location dot. A dashed line indicates uncertainty. The key at the foot of the panel explains rim colours.
+
+- **Estimates** is on by default. Gold diamonds mark assumed travel and stays between reports. The panel shows estimated routes and travel dates. Turn this off to restrict positions to reports.
+- **Paths** draws dotted great-circle arcs up to the current position. Choose a person to highlight their path in red. These connections can cross water or mountains.
+- **Last known** shows an earlier report with a blue clock when a person has no current position. On 10 August 1099, for example, Robert of Flanders is estimated to be travelling to Ascalon. Turn off **Estimates** and enable **Last known** to see his 9 August report from Jerusalem instead.
 
 The [sample observations](src/first-crusade.json) are provisional. See [how they were extracted](SOURCES.md#people-and-dates) before extending them. Run `node --test scripts/test-*.mjs` to check the data, date filtering and shield layout. With the local transcript present, the tests also verify the timestamp references.
 

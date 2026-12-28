@@ -148,10 +148,11 @@ function App() {
         <p>Selected episodes from a transcript of the <a href={video}>Kings and Generals documentary</a>, 1095–1099.
           These accounts have not been independently verified. Times link to the video. Dates follow the narration without calendar conversion.
           A range means the event occurred sometime within it. City points stand in for nearby camps and battlefields.</p>
-        <p>Dotted paths are inferred great-circle connections between recorded places. Blue clocks mark earlier reports.
-          Neither establishes where someone was between observations.</p>
+        <p>Gold diamonds mark estimated positions. The animation assumes travel dates, steady speeds and some stays
+          between reports. Dotted paths follow great-circle arcs and may cross water or mountains.
+          Turn off Estimates to hide these positions. Blue clocks mark earlier reports.</p>
         <p>Shield initials and colours are modern identifiers. Rim colours group people by broad campaign affiliation.
-          Each line connects a shield to the reported site. Its length has no historical meaning.</p>
+          Each line connects a shield to its map position. Its length has no historical meaning.</p>
         <h3>Borders</h3>
         <p>Adapted from <a href="https://doi.org/10.5281/zenodo.24518977">Cliopatria v0.2.2</a> by Ed Chalstrey and James Bennett, Seshat Global History Databank
           {' '}(<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). We selected and coloured 66 territories. Borders are approximate, and unshaded areas fall outside this reconstruction.</p>

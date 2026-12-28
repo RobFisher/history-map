@@ -3,7 +3,8 @@ import type { FeatureCollection, Point } from 'geojson'
 import { dateLabel, people, type Observation } from './evidence'
 import { badge } from './badges'
 import { placeShields } from './pinLayout'
-import { routeFeatures } from './routes'
+import { estimatedPosition, routeFeatures } from './routes'
+import { estimateLabel, type Estimate } from './travel'
 
 export function formatCoordinates({ lat, lng }: { lat: number, lng: number }) {
   return `${Math.abs(lat).toFixed(2)}° ${lat < 0 ? 'S' : 'N'} · ${Math.abs(lng).toFixed(2)}° ${lng < 0 ? 'W' : 'E'}`
@@ -143,27 +144,24 @@ function layout(map: LibreMap, labels: Label[], visible: Visibility, pins: Perso
 type PeopleLayer = {
   pins: { id: string, observation: Observation }[]
   journeys?: Map<string, Observation[]>
+  estimates: Map<string, Estimate>
+  cursor: number | string
   person: string
   date: string
+  follow: (id: string) => void
 }
 
-function makePersonMarker(map: LibreMap, location: [number, number], id: string, o: Observation, date: string) {
+function makePersonMarker(map: LibreMap, location: [number, number], id: string, follow: () => void) {
   const { initials, field, border, affiliation } = badge(id)
-  const earlier = o.date !== date
-  const inferred = o.dateNote || o.placeNote || o.date.length !== 10
   const el = document.createElement('div')
   el.className = 'person-site'
   // Keep all connectors below the shields, including shields at nearby sites.
   const line = document.createElement('div')
-  line.className = 'person-link' + (inferred ? ' inferred' : '')
+  line.className = 'person-link'
   map.getCanvasContainer().append(line)
   const button = document.createElement('button')
-  button.className = 'people-pin' + (earlier ? ' previous-pin' : '')
+  button.className = 'people-pin'
   button.dataset.person = id
-  const when = (earlier ? 'Last known · ' : '') + dateLabel(o.date)
-  const details = [people[id], affiliation + ' · ' + o.place, when + (inferred ? ' (uncertain)' : '')]
-  button.setAttribute('aria-label', details.join(', '))
-  button.dataset.tip = details.join('\n')
   const shield = document.createElement('span')
   shield.className = 'shield'
   shield.dataset.initials = initials
@@ -172,11 +170,33 @@ function makePersonMarker(map: LibreMap, location: [number, number], id: string,
   button.append(shield)
   button.onclick = event => {
     event.stopPropagation()
-    document.getElementById('person-' + id)?.focus()
+    const entry = document.getElementById('person-' + id)
+    if (entry) entry.focus()
+    else follow()
   }
   el.append(button)
-  const marker = new Marker({ element: el, opacityWhenCovered: 0 }).setLngLat(location).addTo(map)
-  return { id, marker, button, line, remove() { marker.remove(); line.remove() } }
+  const marker = new Marker({ element: el, opacityWhenCovered: 0, subpixelPositioning: true })
+    .setLngLat(location).addTo(map)
+  function update(position: [number, number], o: Observation, date: string, dim: boolean, estimate?: Estimate) {
+    const { lng, lat } = marker.getLngLat()
+    if (lng !== position[0] || lat !== position[1]) marker.setLngLat(position)
+    const earlier = !estimate && o.date !== date
+    const inferred = !!(estimate || o.dateNote || o.placeNote || o.date.length !== 10)
+    el.classList.toggle('dim', dim)
+    line.classList.toggle('dim', dim)
+    line.classList.toggle('inferred', inferred)
+    button.classList.toggle('previous-pin', earlier)
+    button.classList.toggle('estimated-pin', !!estimate)
+    const when = estimate ? 'Estimated · ' + dateLabel(date)
+      : (earlier ? 'Last known · ' : '') + dateLabel(o.date) + (inferred ? ' (uncertain)' : '')
+    const place = estimate ? estimateLabel(estimate) : o.place
+    const details = [people[id], affiliation + ' · ' + place, when]
+    if (button.dataset.tip !== details.join('\n')) {
+      button.setAttribute('aria-label', details.join(', '))
+      button.dataset.tip = details.join('\n')
+    }
+  }
+  return { id, marker, button, line, update, remove() { marker.remove(); line.remove() } }
 }
 type PersonMarker = ReturnType<typeof makePersonMarker>
 
@@ -188,44 +208,61 @@ export function addHistory(map: LibreMap, onError: (error: unknown) => void) {
   const pins: PersonMarker[] = []
   let selection: PeopleLayer | undefined
   let fitPending = false
+  let pathsVisible = false
   const citiesByName = new Map<string, [number, number]>()
   const update = () => layout(map, labels, visible, pins)
 
   function showPeople(next?: PeopleLayer) {
     // Date navigation keeps the camera fixed, even if the map data is still loading.
-    fitPending = !selection || selection.person !== next?.person || selection.date === next?.date
+    fitPending = !selection || selection.person !== next?.person || selection.cursor === next?.cursor
     selection = next
     renderPeople()
   }
 
   function renderPeople() {
     popup.remove()
-    for (const pin of pins.splice(0)) pin.remove()
     const source = map.getSource<GeoJSONSource>('journeys')
     if (!source || !citiesByName.size) return
     const bounds = new LngLatBounds()
-    const { pins: sites = [], journeys, person = '', date = '' } = selection ?? {}
-    const routes = routeFeatures(journeys ?? new Map(), person, citiesByName)
-    source.setData(routes)
-    let hasPath = false
-    for (const { properties, geometry } of routes.features) {
-      if (properties?.dim || geometry.type !== 'LineString') continue
-      hasPath = true
-      for (const [lng, lat] of geometry.coordinates) bounds.extend([lng, lat])
+    const { pins: sites = [], journeys, estimates, person = '', date = '' } = selection ?? {}
+    if (journeys || pathsVisible) {
+      const routes = routeFeatures(journeys ?? new Map(), person, citiesByName, estimates)
+      source.setData(routes)
+      pathsVisible = !!journeys
+      if (fitPending) {
+        for (const { properties, geometry } of routes.features) {
+          if (properties?.dim || geometry.type !== 'LineString') continue
+          for (const [lng, lat] of geometry.coordinates) bounds.extend([lng, lat])
+        }
+      }
     }
 
+    // Keep the same DOM nodes (and keyboard focus) as the clock advances.
+    const previous = new Map(pins.splice(0).map(pin => [pin.id, pin]))
     for (const { id, observation } of sites) {
-      const location = citiesByName.get(observation.place)
+      const estimate = estimates?.get(id)
+      const location = estimate ? estimatedPosition(estimate, citiesByName) : citiesByName.get(observation.place)
       if (!location) continue
-      bounds.extend(location)
-      pins.push(makePersonMarker(map, location, id, observation, date))
+      if (fitPending) {
+        bounds.extend(location)
+        // Leave room for the rest of each active journey without panning during playback.
+        if (estimate && estimate.progress < 1) {
+          const destination = citiesByName.get(estimate.to.place)
+          if (destination) bounds.extend(destination)
+        }
+      }
+      const pin = previous.get(id) ?? makePersonMarker(map, location, id, () => selection?.follow(id))
+      previous.delete(id)
+      pin.update(location, observation, date, !!person && person !== id, estimate)
+      pins.push(pin)
     }
+    for (const pin of previous.values()) pin.remove()
     if (fitPending && !bounds.isEmpty()) {
       fitPending = false
       map.resize()
       const { clientWidth, clientHeight } = map.getContainer()
       const padding = Math.min(90, clientHeight * 0.34, clientWidth * 0.25)
-      map.fitBounds(bounds, { padding, maxZoom: hasPath || bounds.getWest() !== bounds.getEast() ? 7 : 4, duration: 450, linear: true })
+      map.fitBounds(bounds, { padding, maxZoom: bounds.getWest() !== bounds.getEast() ? 7 : 4, duration: 450, linear: true })
     }
     update()
   }
