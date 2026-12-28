@@ -41,6 +41,9 @@ test('video links start at transcript cues', { skip: !existsSync(transcript) }, 
 test('a day can have multiple sites, and similar names stay distinct', () => {
   const day = '1099-08-10'
   assert.deepEqual(timeline('', day).current.map(o => o.place), ['Ramleh', 'Jerusalem'])
+  assert.deepEqual(movement(day).reported.map(({ id, observation }) => [id, observation.place]), [
+    ['godfrey', 'Ramleh'], ['raymond', 'Ramleh'], ['robert-normandy', 'Ramleh'], ['peter-hermit', 'Jerusalem'],
+  ])
   assert.equal(timeline('robert-normandy', day).current[0].place, 'Ramleh')
   assert.equal(timeline('robert-flanders', day).current.length, 0)
   assert.equal(timeline('peter-hermit', day).current[0].place, 'Jerusalem')

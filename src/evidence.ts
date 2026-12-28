@@ -56,12 +56,14 @@ export const deathsBy: Record<string, { date: string, at: string }> = account.de
 export function movement(date: string) {
   const start = date.split('/')[0]
   const journeys = new Map<string, Observation[]>()
+  const reported = []
   for (const observation of observations) {
     const when = observation.date
     const end = when.split('/').at(-1)!
     const known = end.length === 7 ? end < start.slice(0, 7) : end <= start
     if (when !== date && !known) continue
     for (const id of Object.keys(observation.actions)) {
+      if (when === date) reported.push({ id, observation })
       if (!journeys.has(id)) journeys.set(id, [])
       journeys.get(id)!.push(observation)
     }
@@ -74,5 +76,5 @@ export function movement(date: string) {
     earlier.push({ id, last })
   }
   earlier.sort((a, b) => b.last.date.localeCompare(a.last.date))
-  return { journeys, earlier }
+  return { journeys, reported, earlier }
 }
